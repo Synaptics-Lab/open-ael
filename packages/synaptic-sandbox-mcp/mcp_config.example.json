@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "synaptic-sandbox": {
+      "command": "node",
+      "args": ["/Users/abdulhome/Downloads/Synaptic-Source-master/packages/synaptic-sandbox-mcp/src/index.mjs"],
+      "env": {
+        "SANDBOX_RPC_URL": "https://nodes.synapticchain.xyz/rpc",
+        "SANDBOX_EXEC_MODE": "dry-run",
+        "SANDBOX_MAX_TX_SYN": "100",
+        "SANDBOX_DAILY_CAP_SYN": "1000",
+        "SANDBOX_MAX_BATCH": "50",
+        "SANDBOX_LANE_MIN": "200",
+        "SANDBOX_LANE_MAX": "255"
+      }
+    }
+  }
+}

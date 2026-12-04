@@ -1,0 +1,26 @@
+{
+  "name": "@synaptics-lab/synaptic-sandbox-mcp",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "type": "module",
+  "description": "Scoped Antigravity MCP sandbox harness for SynapticChain L1 (256-lane watermark isolation, pre-flight simulation, policy caps, token/API/group/node workflows)",
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "src/",
+    "examples/",
+    "README.md",
+    "mcp_config.example.json"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "synaptic-sandbox-mcp": "src/index.mjs"
+  },
+  "scripts": {
+    "start": "node src/index.mjs",
+    "test": "node --test test/sandbox.test.mjs"
+  }
+}
