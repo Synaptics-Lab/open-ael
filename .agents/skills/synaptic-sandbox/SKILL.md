@@ -120,6 +120,15 @@ This skill powers a **no-code, voice/chat-first public vertical** where users wh
 7. **256-Lane Stunt (`0.40 SYN · 1/day`):** `synapticchain.xyz` `#stuntCard` (bound to header Enclave).
 8. **Autonomous Loop & Local Repeater:** `examples/autonomous_agent_loop.mjs` (auto-discovers active allotment from `CREATOR_WALLET`) + `examples/local_repeater.mjs` (`http://127.0.0.1:8545` + local BYOK Enclave `http://127.0.0.1:8413`).
 
+### DvP & PvP Live Demos (Proven On-Chain)
+- **Playground UI:** `https://synapticchain.xyz/` (**BOT DESK** & **AGENTS**), `https://synapticchain.xyz/visualchain.html` (**BOT DESK** → **WEB4 AGENT PLAYGROUND**), `https://wallet.synapticchain.xyz/` (**My Linked Agents**), and `https://api.synapticchain.xyz/` (**x402 Marketplace** + **AGENTS**).
+- **Playground API:** `https://wallet.synapticchain.xyz/api/playground` (`/allotments`, `/spawn-agent`, `/execute`, `/preflight`, `/prices`, `/x402`).
+- **DvP (Delivery-versus-Payment) Demo:**
+  - `sandbox_ptb_tswp` (or **PTB+TSWP (`SYN`)** in Bot Desk / Subwallet Drawer) submits an atomic L1 `Wallet.transfer` (`0.001 SYN` default) paired with `X402-TSWP` (`SplitCoins` + `MoveCall`), returning a confirmed L1 `txHash` and deducting on-chain `SYN`.
+  - `sandbox_vrf_draw` (`currency: "OUSD"`) or `api.synapticchain.xyz` `x402fetch` settles a real Token-2022 `OUSD` / L1 `SYN` payment before delivering the VRF proof or `200 OK` API response.
+- **PvP (Payment-versus-Payment) Demo:**
+  - `sandbox_corridor_swap`, `sandbox_solana_ousd` (`2ANrmtAcMd8eihFGvbyAkrAWveq8nU6uMTigbWBuigNe` Token-2022 `OUSD` + `MemoSq4`), and `sandbox_xrpl_escrow` (XRPL Testnet `EscrowCreate`) execute multi-rail legs backed by `CorridorMarket`, `ISO20022Payment` (`pacs.008`), `MultilateralNettingClearinghouse`, and `NettingSession`, with live on-chain balance updates across L1, Solana Devnet, and XRPL Testnet.
+
 # 2. Run the public-only first-user walkthrough (no Docker node steps)
 node packages/synaptic-sandbox-mcp/examples/public_demo_walkthrough.mjs
 
