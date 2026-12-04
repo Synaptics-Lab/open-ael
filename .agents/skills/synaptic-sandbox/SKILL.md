@@ -129,6 +129,22 @@ This skill powers a **no-code, voice/chat-first public vertical** where users wh
 - **PvP (Payment-versus-Payment) Demo:**
   - `sandbox_corridor_swap`, `sandbox_solana_ousd` (`2ANrmtAcMd8eihFGvbyAkrAWveq8nU6uMTigbWBuigNe` Token-2022 `OUSD` + `MemoSq4`), and `sandbox_xrpl_escrow` (XRPL Testnet `EscrowCreate`) execute multi-rail legs backed by `CorridorMarket`, `ISO20022Payment` (`pacs.008`), `MultilateralNettingClearinghouse`, and `NettingSession`, with live on-chain balance updates across L1, Solana Devnet, and XRPL Testnet.
 
+### Full Voice Command & On-Chain Business Menu (Compiler + Harness + Web4)
+When a user speaks a business or on-chain activity request, map it directly to **SynapticLang (`synlang` compiler via `.agents/skills/mcp-server-synapticlang/SKILL.md`)**, **Web4 frontend (`web4-wallet-connector`)**, and **`sandbox_*` MCP tools**:
+
+| Voice Command Example | Under-the-Hood Stack (Compiler / MCP / Rail) |
+| --- | --- |
+| *"Onboard me and spawn an agent"* | `sandbox_agent_onboard` (local `~/.synaptic/enclave.json` or `wallet.synapticchain.xyz/bind`, max 3 active/owner) |
+| *"Set my agent budget to 2 SYN and 5 OUSD"* | `sandbox_set_spending_caps` / `wallet.synapticchain.xyz` **My Linked Agents** |
+| *"Create a website to sell NFTs for my business"* | `mcp-server-synapticlang` (`tiered-nft` template → `compile_contract` via `bin/synlang` → `.plan`) + Next.js storefront wired with `web4-wallet-connector` |
+| *"Launch a loyalty or community token"* | `mcp-server-synapticlang` (`src20-full` → `bin/synlang`) + `sandbox_token_launch_plan` + `sandbox_simulate` |
+| *"Put my API behind a 402 paywall"* | `sandbox_api_paywall_spec` + `api.synapticchain.xyz` (`X402-TSWP` DvP settlement) |
+| *"Build a prediction market or VRF raffle"* | `AgentMarket` (`.syn` → `bin/synlang`) + `sandbox_vrf_draw` (`SYN`/`OUSD`/`XRP`) |
+| *"Create an escrow for freelance/commerce DvP"* | `sandbox_xrpl_escrow` (`EscrowCreate`) + `sandbox_ptb_tswp` (`SplitCoins` + `MoveCall`) |
+| *"Swap across rails / run a PvP corridor"* | `sandbox_corridor_swap` + `sandbox_solana_ousd` (`Token-2022 OUSD`) + `ISO20022Payment` |
+| *"Show my balances and live receipts"* | `sandbox_status` + `BOT DESK` (`synapticchain.xyz`) / `AGENTS` drawer |
+| *"Run my agent autonomously"* | `sandbox_heartbeat_tick`, `examples/autonomous_agent_loop.mjs`, `examples/local_repeater.mjs` |
+
 # 2. Run the public-only first-user walkthrough (no Docker node steps)
 node packages/synaptic-sandbox-mcp/examples/public_demo_walkthrough.mjs
 
