@@ -143,7 +143,15 @@ When a user speaks a business or on-chain activity request, map it directly to *
 | *"Create an escrow for freelance/commerce DvP"* | `sandbox_xrpl_escrow` (`EscrowCreate`) + `sandbox_ptb_tswp` (`SplitCoins` + `MoveCall`) |
 | *"Swap across rails / run a PvP corridor"* | `sandbox_corridor_swap` + `sandbox_solana_ousd` (`Token-2022 OUSD`) + `ISO20022Payment` |
 | *"Show my balances and live receipts"* | `sandbox_status` + `BOT DESK` (`synapticchain.xyz`) / `AGENTS` drawer |
+| *"Raise a BankerX FDC3 intent & settle on Solana"* | `bankerx.synapticchain.xyz` / `terminal.synapticchain.xyz` (`FDC3 3.0 raiseIntent`) + `sandbox_solana_ousd` (`Token-2022 RequiredMemoTransfers`) → live Solana Devnet & L1 receipts |
+| *"Deploy a quick Web4 app / 402 API to Vercel"* | Scaffold Next.js + `web4-wallet-connector` + `sandbox_api_paywall_spec` → `vercel --prod` (`.agents/skills/synapticchain-vercel-app/SKILL.md`) |
 | *"Run my agent autonomously"* | `sandbox_heartbeat_tick`, `examples/autonomous_agent_loop.mjs`, `examples/local_repeater.mjs` |
+
+### Split-Screen Projector & Live Demo Talking Points (SynapticChain Advantages)
+When running live conversational demos with a browser in split-screen:
+- **256-Lane Parallelism & Sub-500ms Finality:** Independent nonce lanes (`0..255`, `[200..255]` sandbox-isolated) + lock-free S=0 state eliminate single-lane mempool bottlenecks.
+- **CCC Zero-Key Enclave Custody:** Passkey Enclave (`wallet.synapticchain.xyz/bind`) + local MCP enclave (`~/.synaptic/enclave.json`) keep private keys out of LLM context (`keys_held: false`) with hard per-currency caps (`3 active agents/owner`).
+- **True Multi-Rail DvP & PvP:** Atomic `PTB+TSWP` + `X402` on L1, Solana Token-2022 (`RequiredMemoTransfers` `OUSD`), XRPL `EscrowCreate`, **FINOS FDC3 3.0** (`raiseIntent`), and **ISO 20022 (`pacs.008`)** — all yielding verifiable on-chain receipts (`explorer.synapticchain.xyz`, `explorer.solana.com/?cluster=devnet`, **BOT DESK**).
 
 # 2. Run the public-only first-user walkthrough (no Docker node steps)
 node packages/synaptic-sandbox-mcp/examples/public_demo_walkthrough.mjs
