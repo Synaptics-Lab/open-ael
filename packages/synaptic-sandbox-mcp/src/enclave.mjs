@@ -80,16 +80,36 @@ export function signLocalEnclaveAttestation(message, enclavePath) {
 export async function executeViaEnclave({ allotmentId, op, params = {}, spawnToken }) {
   const base = POLICY.enclaveUrl.replace(/\/$/, '')
   const token = spawnToken || POLICY.spawnToken
-  const pfRes = await fetch(`${base}/preflight`, {
+  const pfBody = { allotmentId, op, params }
+  let pfRes = await fetch(`${base}/preflight`, {
     method: 'POST',
     headers: {
       'content-type': 'application/json',
       ...(token ? { 'x-wallet-spawn-token': String(token) } : {}),
     },
-    body: JSON.stringify({ allotmentId, op, params }),
+    body: JSON.stringify(pfBody),
     signal: AbortSignal.timeout(15_000),
   })
-  const pf = await pfRes.json().catch(() => ({}))
+  let pf = await pfRes.json().catch(() => ({}))
+  if (pfRes.status === 401 && pf.canonical_message && pf.fact?.timestamp) {
+    const proof = signLocalEnclaveAttestation(pf.canonical_message)
+    if (proof.address.toLowerCase() === String(pf.fact.ownerAddress || '').toLowerCase()) {
+      pfRes = await fetch(`${base}/preflight`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          ...pfBody,
+          timestamp: pf.fact.timestamp,
+          ownerAddress: proof.address,
+          ownerPubkeyHex: proof.publicKeyHex,
+          signatureHex: proof.signatureHex,
+          signedMessage: proof.signedMessage,
+        }),
+        signal: AbortSignal.timeout(15_000),
+      })
+      pf = await pfRes.json().catch(() => ({}))
+    }
+  }
   if (!pfRes.ok || pf.ok === false || !pf.attestation) {
     throw new Error(`preflight_rejected (${pfRes.status}): ${pf.error || 'no attestation returned'}`)
   }

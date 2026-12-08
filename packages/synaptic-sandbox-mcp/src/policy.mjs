@@ -151,7 +151,7 @@ export function recordSpend(amount, currency = 'SYN') {
 
 export const ALLOWED_PTB_INSTRUCTIONS = ['SplitCoins', 'MoveCall', 'TransferObjects', 'MergeCoins']
 export const ALLOWED_TSWP_TYPES = ['G', 'B', 'BN', 'BR', 'W', 'E', 'L']
-export const ALLOWED_VRF_CURRENCIES = ['SYN', 'SOL', 'OUSD', 'XRP', 'cTZS', 'cKES', 'cNGN', 'cZAR']
+export const ALLOWED_VRF_CURRENCIES = ['SYN', 'SOL', 'OUSD', 'XRP', 'HBAR', 'cTZS', 'cKES', 'cNGN', 'cZAR']
 
 export function assertVrfCurrency(currency = 'SYN') {
   const raw = String(currency).trim()

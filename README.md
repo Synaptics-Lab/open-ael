@@ -19,6 +19,8 @@ confidentiality, not concealment.
 
 ---
 
+> **SSOT & Handbook:** Read **[`SSOT.md`](SSOT.md)** for the 5-tier ecosystem matrix (Tier `0+` Local Repeater & Local Enclave, Tier `4`-only Consensus Validator, and the Single Guarded Onboarding Funnel) and **[`HANDBOOK.md`](HANDBOOK.md)** for runnable agent/user commands. The **ONLY** onboarding skill is **[`.agents/skills/synaptic-onboarding/SKILL.md`](.agents/skills/synaptic-onboarding/SKILL.md)**.
+
 ## Quick start
 
 Linux x86_64, no build step, no stake, no keys required:
@@ -71,7 +73,10 @@ curl -s -X POST http://127.0.0.1:8545 -H 'content-type: application/json' \
 |---|---|
 | `bin/` | `synaptic-node` (cortex node) and `synaptic` (CLI), Linux x86_64, release build, Sept 2026 — the same binary family running the production validators. `CHECKSUMS.txt` carries SHA-256. |
 | `genesis.toml` | The canonical mainnet genesis/tokonomics file the node loads at boot (searches its working directory; refuses devnet fallback by design). |
-| `scripts/` | `start-local-node.sh` — the launcher used in the quick start. |
+| `packages/` | `synaptic-sandbox-mcp` (21-tool zero-key MCP server, Local Enclave `local_enclave.mjs` `:8413`, Local Repeater `local_repeater.mjs` `:8545` — open on **Tier 0+**, and `ptb_tswp_harness.mjs`). |
+| `.agents/skills/` | Curated skills: **`synaptic-onboarding`** (the ONE guarded onboarding skill), **`ptb-tswp`**, and **`synaptic-sandbox`**. |
+| `SSOT.md` & `HANDBOOK.md` | Canonical tier rules (`Tiers 0–4`, **Tier 4-only Validator**), single guarded onboarding funnel, and copy-paste command handbook. |
+| `scripts/` | `start-local-node.sh` — non-validating local observer launcher (open on **Tier 0+**). |
 | `contracts/` | Three example SynapticLang contracts (`coinflip.syn`, `minimal_token.syn`, `staking.syn`) showing the language: annotated access patterns (`#[reads]/#[writes]`), static scheduling, `require!`, `msg.sender`. This is the DSL taste sample; the production clearinghouse contract stays private. |
 | `config/` | `corridors.example.toml` — the interledger corridor registry format the settlement engine loads (XRPL testnet corridors). |
 | `scores/` | `SCORES.md` — the full verification record: platform test census, the 13 suite scores with live receipts, and honest-boundary language. `scores/receipts/` carries the raw JSON of the most recent cross-rail receipts. |
@@ -120,8 +125,9 @@ receipts, and the two runnable probes in `tests/`.
 - **Wallet** — [wallet.synapticchain.xyz](https://wallet.synapticchain.xyz)
 - **Landing** — [synapticchain.xyz](https://synapticchain.xyz)
 
-Testnet rails are named exactly: XRPL TESTNET (altnet), Solana DEVNET,
-SynapticChain L1 testnet.
+5 live rails are documented in [`SSOT.md`](SSOT.md): SynapticChain L1 (`testnet`),
+XRPL (`TESTNET altnet` + Mainnet checkout), Solana (`DEVNET`), Hedera (`TESTNET 296`),
+and Ethereum Sepolia ENS (`11155111`).
 
 ---
 
