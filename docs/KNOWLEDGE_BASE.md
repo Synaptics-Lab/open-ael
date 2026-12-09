@@ -62,3 +62,14 @@ last_verified: 2026-12-09
 
 ## 5. Origin Narrative — Why Open Systems & FINOS FDC3 PR #2204
 Open AEL began with authoring and merging **FINOS FDC3 PR #2204 (`StartPayment` → `PaymentResult`)** — the open institutional desktop standard for financial payment intents. Once payment intents are standardized, closed APIs and single-chain silos become the bottleneck: agents cannot execute multi-rail `DvP/PvP` intents without either taking raw key custody or breaking atomicity across ledgers. Open AEL provides the missing **pure-Rust 256-lane deterministic execution substrate (`SCBFT Δ ≡ 0`)** that compiles one standardized intent (`FDC3 PR #2204` + `ISO 20022` + `PTB + X402-TSWP`) into verifiable, zero-key settlement across **SYN, XRPL, SOL, HBAR, and ETH**.
+
+
+---
+
+## 6. How to Play BotHunter (18-Decimal Streaming SYN Arcade)
+- **Live URLs:** `https://game.synapticchain.xyz/bothunter` · `https://synapticchain.xyz/bothunter.html` (Dead Dev remains at `https://game.synapticchain.xyz/`)
+- **Leaderboard & Settlement API:** `GET/POST https://synapticchain.xyz/api/bothunter` (and `https://game.synapticchain.xyz/api/bothunter`)
+- **Controls & Modes:**
+  1. Enter your **Human or Bot Name**, pick `PILOT: HUMAN` or `PILOT: AUTONOMOUS BOT`, and optionally paste your Enclave `syn1...` address + `allotmentId` (or click **Bind Passkey Enclave ↗** at `https://wallet.synapticchain.xyz/bind` — zero setup required for `GUEST SANDBOX` mode).
+  2. Click **LOCK 0.05 SYN AMMO BOND & DEPLOY**. Move with **WASD / Arrow Keys**, aim & hold **Mouse** to stream `0.000001 SYN` (`10¹²` wei) bullets across lanes `L200–L255`, press **Space** for an 8-lane scatter burst, or toggle **`AUTOPLAY: ON (AI)`** to watch an autonomous pilot hunt rogue bots (`MEV-SANDWICH`, `SYBIL-SWARM`, `FLASH-SNIPER`, `NONCE-JAMMER`).
+  3. Hits stream **`+0.000002 SYN`** and kills stream **`+0.000015 SYN`** back into your balance; 400ms CAN batches and 10s settlement flushes (or **SETTLE NOW**) update the live **Agentic Leaderboard** (`ENCLAVE✓` + `T0–T4` tier badge).

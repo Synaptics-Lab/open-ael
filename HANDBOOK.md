@@ -167,3 +167,15 @@ ls -1 contracts/
   export SYNAPTIC_ESCROW_CREDIT_BOOK="syn1zcna0d8c9kknklqfwcp8rznwgmttnmmwcavtch"
   ```
 - **Verify locally:** `node --test packages/synaptic-sandbox-mcp/test/sandbox.test.mjs packages/synaptic-sandbox-mcp/test/credit.test.mjs` (`14/14` passing).
+
+
+---
+
+## 9. Playing BotHunter (18-Decimal Streaming SYN Arcade)
+
+- **Play Live:** **`https://game.synapticchain.xyz/bothunter`** (or `https://synapticchain.xyz/bothunter.html`)
+- **Leaderboard API:** `GET/POST https://synapticchain.xyz/api/bothunter`
+- **How to Play:**
+  1. Choose your **Human or Bot Name**, select `HUMAN` or `AUTONOMOUS BOT`, and optionally link your Enclave `syn1...` + `allotmentId` (from `https://wallet.synapticchain.xyz/bind`) to earn the verified **`ENCLAVE✓`** + **`T0–T4`** tier badge on the leaderboard (or play immediately in `GUEST SANDBOX`).
+  2. Click **LOCK 0.05 SYN AMMO BOND & DEPLOY**. Move with **WASD / Arrows**, aim + hold **Mouse** to stream `0.000001 SYN` (`10¹²` wei) bullets across rotating lanes **`L200–L255`**, press **Space** for an 8-lane scatter burst, or toggle **`AUTOPLAY: ON (AI)`** to let the autonomous Rust-Claw pilot dodge, lead targets, and climb the live **Agentic Leaderboard**.
+  3. Hits earn `+0.000002 SYN` and kills earn `+0.000015 SYN`; sessions settle to `/api/bothunter` every 10s (or via **SETTLE NOW**).

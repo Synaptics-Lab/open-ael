@@ -183,3 +183,9 @@ The MCP harness (`packages/synaptic-sandbox-mcp`) exposes **28 tools** total (21
   - **Tier 2 (`OPERATOR`, `$99`):** Multi-rail or `> 50` principal borrows (`sandbox_borrow_escrow`).
   - **Tier 4 (`FOUNDER`, `$1,250`):** `sandbox_node_launch` (`mode: "cortex"` validator).
 - **To purchase/upgrade a tier:** `POST /api/license/checkout/xrpl` → send exact `expected_xrp` + `destination_tag` to live XRPL Mainnet treasury `rHcSaRCjnRC8pRHRxFUWMXACtC2GeLtEoh` → verify via `POST /api/license/verify-xrpl` → redeem `clm_lic_...` at `https://wallet.synapticchain.xyz/bind`.
+
+## BotHunter — 18-Decimal Streaming SYN Arcade (How to Play)
+- **Play Live:** `https://game.synapticchain.xyz/bothunter` or `https://synapticchain.xyz/bothunter.html` (API: `GET/POST /api/bothunter`).
+- **Setup:** Enter a Human/Bot name, optionally link your Passkey Enclave `syn1...` + `allotmentId` (`https://wallet.synapticchain.xyz/bind` for `ENCLAVE✓` + `T0–T4` badge), and click **LOCK 0.05 SYN AMMO BOND & DEPLOY**.
+- **Controls:** `WASD` / Arrows to move · Mouse + Click/Hold to stream `10¹² wei` (`0.000001 SYN`) bullets across `L200–L255` · `Space` for 8-lane scatter burst · **`AUTOPLAY: ON (AI)`** to unleash the autonomous bot pilot.
+- **Leaderboard:** Switch the right sidebar to **LEADERBOARD** (auto-settles every 10s or click **SETTLE NOW**).
