@@ -31,11 +31,12 @@ Let $p \in [0, 1]$ denote the fraction of a transaction batch whose state-slot r
 
 $$S(N) = \frac{1}{(1 - p) + \frac{p}{N}}$$
 
-### 2.1 Why Compiler-Driven Static Scheduling Matters
-Conventional EVM/WASM runtimes discover storage dependencies dynamically at execution time, forcing either sequential execution ($p \approx 0$) or speculative re-execution aborts under contention. In SynapticChain, `SynapticLang` contracts explicitly declare `#[reads(...)]` and `#[writes(...)]` annotations and compile via `synlang` into deterministic Borsh execution plans (`.plan`).
+### 2.1 Per-Agent 256-Lane Watermark Bitmap & Static Scheduling
+Conventional EVM/WASM runtimes discover storage dependencies dynamically at execution time and serialize every sender behind a single monotonic nonce. Open AEL eliminates sender-side serialization at two orthogonal levels:
 
-- **Disjoint Partitioning ($N = 256$ lanes):** Accounts and agent workloads are partitioned across $256$ independent nonce lanes (`L0..L255`), with sandbox/agent traffic isolated to `[L200..L255]` ($56$ dedicated lanes) so bursty bot traffic cannot starve institutional clearing lanes (`L0..L199`).
-- **Serial Fraction Bound:** With $N = 256$, if static scheduling achieves $p = 0.96$ on non-overlapping agent/escrow slots, $S(256) = \frac{1}{0.04 + 0.96/256} \approx 22.86\times$; at $p = 0.99$, $S(256) \approx 72.1\times$. Conversely, if all agents contend on a single hot AMM slot ($p \to 0$), speedup collapses to $S(N) \to 1$ — an explicit bound we preserve honestly rather than masking with synthetic TPS multipliers.
+- **Per-Agent 256-Lane Sliding Watermark Bitmap:** Every sender account maintains its own 256-lane nonce bitmap (`L0..L255`, with autonomous agent/sandbox traffic isolated to `[L200..L255]`). Because each agent independently manages a sliding watermark across 256 lanes, **agents never serialize on their own nonces** — sender-side head-of-line blocking is eliminated entirely, and bursty agent traffic cannot starve institutional clearing lanes (`L0..L199`).
+- **Compiler-Driven Static Read/Write Plans:** `SynapticLang` contracts explicitly declare `#[reads(...)]` and `#[writes(...)]` annotations and compile via `synlang` into deterministic Borsh execution plans (`.plan`).
+- **Exact Scope of Amdahl's Serial Fraction $(1 - p)$:** Amdahl's serial fraction $(1 - p)$ applies **only** to consensus checkpoint sealing and simultaneous writes targeting the **exact same shared contract storage slot** (mitigated by per-user / per-market / per-lane state partitioning and `400 ms` CAN netting). At $N = 256$, disjoint agent/escrow workloads achieve $S(256) = \frac{1}{0.04 + 0.96/256} \approx 22.86\times$ at $p = 0.96$ and $S(256) \approx 72.1\times$ at $p = 0.99$. Only pathological simultaneous mutation of a single unpartitioned storage slot collapses $S(N) \to 1$.
 
 ### 2.2 Ingress Architecture & 400 ms CAN Netting Compression
 To prevent mempool saturation and RPC head-of-line blocking under bursty machine-to-machine traffic:
@@ -79,7 +80,7 @@ In keeping with strict engineering honesty, we explicitly bound what is **not** 
 1. **Testnet Environment:** All 5 execution rails (SynapticChain L1, XRPL Testnet/Devnet, Solana Devnet, Hedera Testnet `296`, Ethereum Sepolia `11155111`) currently run on testnet; only the read-only license deposit verifier queries XRPL Mainnet.
 2. **Oracle & Cross-Chain Proof Assumptions:** Price resolution in the Prediction Arena (`Coinbase Spot + XRPL XLS-47`) and cross-chain repayment proofs in v1 rely on operator-attested relayers/feeds rather than decentralized light-client fraud proofs.
 3. **Pending External Security Audit:** `EscrowCreditBook.syn`, `GuardedVault.sol`, `DvPEscrow.sol`, and the `CE-WOTS+` Spend Gate require independent third-party audit (budgeted at `$4,500` in Phase 1 of the `$10,000` non-dilutive license seed) prior to mainnet value custody.
-4. **Hot-Key Contention:** Amdahl's Law limits parallel speedup whenever multiple agents mutate the same shared state slot; application designers must partition state by user/market/lane to realize high $p$.
+4. **Shared-Slot Contention (Not Nonce Serialization):** While the per-agent 256-lane sliding watermark bitmap eliminates sender-side nonce head-of-line blocking, Amdahl's serial fraction $(1 - p)$ still applies to simultaneous writes targeting the exact same shared contract storage slot; application contracts should partition hot state by user/market/lane and leverage `400 ms` CAN netting to preserve high $p$.
 
 ---
 

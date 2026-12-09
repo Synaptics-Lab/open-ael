@@ -17,12 +17,12 @@ We present \textbf{Open AEL}, a pure-Rust Layer-1 execution substrate and cross-
 \section{Introduction and FINOS FDC3 PR \#2204 Lineage}
 Authoring and merging \textbf{FINOS FDC3 PR \#2204} standardized how institutional desktops and autonomous agents express payment intents (\texttt{StartPayment}). Executing those intents across heterogeneous blockchains without exposing raw private keys to LLM runtimes or stalling on sequential nonces requires a dedicated execution substrate. Open AEL provides this neutral pure-Rust layer.
 
-\section{Amdahl's Law Scaling and 256-Lane Static Scheduling}
-Let $p \in [0,1]$ be the disjoint-state parallelizable fraction of a transaction batch and $1-p$ the serial fraction (checkpoint sealing and contending hot keys). Across $N=256$ statically scheduled lanes (\texttt{L0..L255}, with sandbox agent traffic isolated to \texttt{[L200..L255]}):
+\section{Amdahl's Law Scaling and Per-Agent 256-Lane Watermark Bitmaps}
+Every sender account maintains an independent 256-lane sliding watermark nonce bitmap (\texttt{L0..L255}, with sandbox agent traffic isolated to \texttt{[L200..L255]}), eliminating sender-side nonce head-of-line blocking. Let $p \in [0,1]$ be the disjoint-slot parallelizable fraction of a batch and $1-p$ the strictly serial fraction (checkpoint sealing and simultaneous writes to the exact same shared contract storage slot):
 \begin{equation}
 S(N) = \frac{1}{(1-p) + \frac{p}{N}}
 \end{equation}
-Because \texttt{SynapticLang} compiles explicit \texttt{\#[reads]} / \texttt{\#[writes]} sets into Borsh execution plans (\texttt{.plan}), disjoint agent/escrow traffic achieves $S(256) \approx 22.9\times$ at $p=0.96$ and $72.1\times$ at $p=0.99$, while single-slot hot contention honestly bounds to $S(N) \to 1$. At ingress, stateless Tier~0+ repeaters validate lane bounds and 400\,ms CAN netting compresses $k$ gross micro-intents into $1$ settled batch, verified by every neuron under the deterministic replay invariant $\forall i,j \in Q,\; R_i(h) = R_j(h)\; (\Delta \equiv 0)$.
+Because \texttt{SynapticLang} compiles explicit \texttt{\#[reads]} / \texttt{\#[writes]} sets into Borsh execution plans (\texttt{.plan}), disjoint agent/escrow workloads achieve $S(256) \approx 22.9\times$ at $p=0.96$ and $72.1\times$ at $p=0.99$. Simultaneous writes to a single shared slot are mitigated by per-user/market/lane state partitioning and 400\,ms CAN netting, which compresses $k$ gross micro-intents into $1$ settled batch verified by every neuron under $\forall i,j \in Q,\; R_i(h) = R_j(h)\; (\Delta \equiv 0)$.
 
 \section{Zero-Key Custody and Empirical Proofs}
 Agents never hold raw private keys (\texttt{keys\_held: false}). Mutations require one-shot CE-WOTS+ attestations consumed pre-mutation (\texttt{422} on replay) and XRPL \texttt{XLS-75} \texttt{DelegateSet} explicitly blocks master-key escalation (\texttt{AccountSet}, \texttt{SetRegularKey}, \texttt{SignerListSet}). Live 2026-12-09 verification includes:
