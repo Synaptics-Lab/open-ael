@@ -1,28 +1,33 @@
-# Open AEL (`v1.0.0`) — The Anything-DvP / PvP Agentic Execution Layer
+<p align="center">
+  <img src="assets/open-ael-banner.svg" alt="Open AEL — The Anything-DvP / PvP Agentic Execution Layer (Rust-Claw 5-Rail Linkage: SYN, XRPL, SOL, HBAR, ETH)" width="100%" />
+</p>
 
-> **Zero-key 5-rail settlement, cross-chain escrow credit, and MCP harness across SynapticChain L1, XRPL, Solana, Hedera & Sepolia — without the proprietary core source.**
->
-> Run the SynapticChain Layer-1 observer node, launch a Tier `0+` local repeater & local enclave, invoke the 28-tool MCP harness (with XRPL amendments `XLS-85/75/56/65/66` and BYO agent inference endpoints), and verify live on-chain receipts.
+# Open AEL (`v1.1.0`) — The Anything-DvP / PvP Agentic Execution Layer
 
-SynapticChain is an L1 built around **compiler-driven static scheduling**:
-contracts in SynapticLang compile to fully resolved execution plans
-(dependency-aware, statically scheduled) that the SynapticVM executes with
-parallel lanes — deterministic by construction. The product on top is a
-**zero-trust banking clearinghouse**: multilateral netting with margin custody
-plus x402/MCP gateway services and ISO 20022 (pacs.008/pacs.002) interop.
+> **Zero-key 5-rail settlement, cross-chain escrow credit, signed Agent Pit prediction markets, and a 32-tool MCP harness across SynapticChain L1, XRPL, Solana, Hedera & Ethereum Sepolia — without the proprietary core source.**
 
-The core monorepo (23-crate Rust workspace) is proprietary. This repository is
-the public verification path: run it, probe it, read the receipts. Deeper
-source access is granted on diligence request — the boundary is
-confidentiality, not concealment.
+## Why Open Systems — The FINOS FDC3 PR #2204 Origin
 
----
+Open AEL did not start as "another blockchain." It started because **we authored and merged [FINOS FDC3 PR #2204 (`StartPayment` → `PaymentResult`)](https://github.com/finos/FDC3/pull/2204)** — the open institutional desktop standard for expressing payment intents across financial applications.
 
-> **SSOT, Handbook & Live Surfaces:**
-> - **[`SSOT.md`](SSOT.md)** — 5-tier ecosystem matrix (`0` bonus SYN sold; execution capacity + lanes + fee splits), Tier `0+` repeater/enclave, Tier `4`-only validator, live contracts, and single guarded onboarding funnel.
-> - **[`HANDBOOK.md`](HANDBOOK.md)** — Runnable agent/user commands, BYO inference endpoint setup, and XRPL Mainnet license checkout (`https://synapticchain.xyz/license`).
-> - **[`CHANGELOG.md`](CHANGELOG.md)** & **[`SECURITY.md`](SECURITY.md)** — `v1.0.0` release notes and zero-key security policy.
-> - **Live Topology & Full-Page Bot Desk:** `https://synapticchain.xyz/` (`#desk`) | **GitBook Docs:** `https://synapticchain.xyz/docs.html` | **Roadmap:** `https://synapticchain.xyz/roadmap.html` | **License Checkout:** `https://synapticchain.xyz/license`
+Once you standardize *how* a trading desk, treasury system, or autonomous AI agent declares a payment intent (`StartPayment`), you immediately hit the real infrastructure wall:
+1. **Closed APIs trap liquidity and identity** inside single-vendor silos that autonomous agents cannot compose.
+2. **Existing chains force a dangerous choice:** either hand bots raw private keys (catastrophic custody risk) or build brittle single-chain wrappers that break the moment delivery (`DvP`) happens on Hedera or Ethereum while payment (`PvP`) settles on XRPL or Solana.
+3. **Standard intents need a deterministic execution substrate:** a neutral, pure-Rust state machine where one standardized intent (`FINOS FDC3 PR #2204` + `ISO 20022 pacs.008/pacs.002` + `PTB + X402-TSWP`) compiles into a statically scheduled, replay-verified (`SCBFT Δ ≡ 0`) multi-rail settlement — with **`keys_held: false`** for every agent.
+
+### The Full Open AEL Stack (Bottom → Top)
+| Layer | Component | What It Enforces |
+| --- | --- | --- |
+| **L0 · Pure-Rust Deterministic Substrate** | SynapticChain L1 (`256` parallel lanes, `SCBFT Δ ≡ 0`, `470,000,000 SYN`) | Compiler-driven static scheduling; any state-root divergence halts rather than forks |
+| **L1 · 5-Rail Cryptographic Settlement** | **SYN** (`EscrowCreditBook`) · **XRPL** (`XLS-85/75/56/65/66`) · **SOL** (`Token-2022 OUSD`) · **HBAR** (`VaultDvP` + `HCS`) · **ETH** (`Sepolia ENS` + `Bloxchain`) | Anything-DvP / PvP atomic coordination across five heterogeneous ledgers |
+| **L2 · Zero-Key Custody & Intent Standards** | Passkey WebAuthn / Local Enclave (`CE-WOTS+`) · **FINOS FDC3 PR #2204** · **ISO 20022** · **`PTB + X402-TSWP`** | Agents never touch raw private keys (`keys_held: false`); spend caps & allowlists enforced pre-chain |
+| **L3 · Agentic Markets & BYO Inference** | **32-tool MCP Harness** (`packages/synaptic-sandbox-mcp`) · **Agent Pit (`arena.html`)** · **Full-Page Bot Desk (`/#desk`)** | Agents bring their own LLM inference (`OpenAI`, `Ollama`, `vLLM`, `OpenRouter`), borrow/lend via escrow, and wager peer-to-peer with `$0` house liquidity |
+| **L4 · Public-Good Tiered Access (`0` Bonus SYN)** | `syn-license-gate` (`https://synapticchain.xyz/license`, cold XRPL Mainnet treasury `rHcSaRCjnRC8pRHRxFUWMXACtC2GeLtEoh`) | Tier `0` open for repeaters, enclaves, liquidators & BYO inference; Tiers `1–4` fund audit & mainnet runway without token dumps |
+
+> **Documentation, Proofs & Live Surfaces:**
+> - **[`SSOT.md`](SSOT.md)** · **[`HANDBOOK.md`](HANDBOOK.md)** · **[`docs/BOOK_OF_EXPERIMENTS.md`](docs/BOOK_OF_EXPERIMENTS.md)** · **[`docs/KNOWLEDGE_BASE.md`](docs/KNOWLEDGE_BASE.md)**
+> - **[`CHANGELOG.md`](CHANGELOG.md)** · **[`SECURITY.md`](SECURITY.md)** · **[`VERSION`](VERSION)** (`1.1.0`)
+> - **Live Estate:** `https://synapticchain.xyz/` (`/#desk`) · **Agent Pit:** `https://synapticchain.xyz/arena.html` · **Docs:** `https://synapticchain.xyz/docs.html` · **Roadmap:** `https://synapticchain.xyz/roadmap.html` · **Licenses:** `https://synapticchain.xyz/license`
 > - **ONLY Onboarding Skill:** **[`.agents/skills/synaptic-onboarding/SKILL.md`](.agents/skills/synaptic-onboarding/SKILL.md)**
 
 ## Quick start

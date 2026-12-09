@@ -56,3 +56,9 @@ last_verified: 2026-12-09
 - **Credit Layer & XRPL Amendments:** [[08 - Cross-Chain Agentic Escrow Credit Layer (Borrow-Lend-Trade)]] · `.agents/skills/agent-credit-escrow/SKILL.md`
 - **Empirical Verification Proofs:** [[09 - Book of Experiments]]
 - **Operations & Ports:** `vault/Notes/Services & Ports.md` · `.agents/skills/synaptic-sandbox/SKILL.md` · `.agents/skills/synaptic-onboarding/SKILL.md`
+
+
+---
+
+## 5. Origin Narrative — Why Open Systems & FINOS FDC3 PR #2204
+Open AEL began with authoring and merging **FINOS FDC3 PR #2204 (`StartPayment` → `PaymentResult`)** — the open institutional desktop standard for financial payment intents. Once payment intents are standardized, closed APIs and single-chain silos become the bottleneck: agents cannot execute multi-rail `DvP/PvP` intents without either taking raw key custody or breaking atomicity across ledgers. Open AEL provides the missing **pure-Rust 256-lane deterministic execution substrate (`SCBFT Δ ≡ 0`)** that compiles one standardized intent (`FDC3 PR #2204` + `ISO 20022` + `PTB + X402-TSWP`) into verifiable, zero-key settlement across **SYN, XRPL, SOL, HBAR, and ETH**.

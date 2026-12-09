@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="256" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#07121A"/>
+      <stop offset="100%" stop-color="#03070B"/>
+    </linearGradient>
+    <linearGradient id="rust" x1="40" y1="36" x2="216" y2="216" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF7849"/>
+      <stop offset="55%" stop-color="#DE5833"/>
+      <stop offset="100%" stop-color="#A63418"/>
+    </linearGradient>
+    <linearGradient id="syn" x1="76" y1="76" x2="180" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3DFF9A"/>
+      <stop offset="100%" stop-color="#2FE4FF"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="44" fill="url(#bg)" stroke="#183440" stroke-width="4"/>
+  <!-- Outer Rust Gear Ring -->
+  <circle cx="128" cy="128" r="92" stroke="url(#rust)" stroke-width="5" stroke-dasharray="14 10" opacity="0.85"/>
+  <!-- Left Mechanical Rust Claw -->
+  <path d="M104 54 C64 62 46 98 52 136 C56 164 74 186 102 198 L112 174 C92 166 80 150 78 130 C76 106 88 86 112 78 Z" fill="url(#rust)"/>
+  <path d="M98 70 L78 46 L108 56 Z" fill="#FF7849"/>
+  <!-- Right Mechanical Rust Claw -->
+  <path d="M152 54 C192 62 210 98 204 136 C200 164 182 186 154 198 L144 174 C164 166 176 150 178 130 C180 106 168 86 144 78 Z" fill="url(#rust)"/>
+  <path d="M158 70 L178 46 L148 56 Z" fill="#FF7849"/>
+  <!-- Inner Deterministic 5-Rail Core -->
+  <polygon points="128,82 168,111 153,158 103,158 88,111" fill="#071B17" stroke="url(#syn)" stroke-width="4.5"/>
+  <circle cx="128" cy="124" r="14" fill="url(#syn)"/>
+  <!-- 5 Rail Nodes on Pentagon Vertices -->
+  <circle cx="128" cy="82" r="6" fill="#3DFF9A"/>
+  <circle cx="168" cy="111" r="6" fill="#2FE4FF"/>
+  <circle cx="153" cy="158" r="6" fill="#9945FF"/>
+  <circle cx="103" cy="158" r="6" fill="#F5B041"/>
+  <circle cx="88" cy="111" r="6" fill="#627EEA"/>
+</svg>

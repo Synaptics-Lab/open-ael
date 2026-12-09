@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#04090F"/>
+      <stop offset="55%" stop-color="#07131B"/>
+      <stop offset="100%" stop-color="#040A0E"/>
+    </linearGradient>
+    <linearGradient id="rust" x1="55" y1="60" x2="245" y2="270" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF7849"/>
+      <stop offset="55%" stop-color="#DE5833"/>
+      <stop offset="100%" stop-color="#9E2F14"/>
+    </linearGradient>
+    <linearGradient id="syn" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3DFF9A"/>
+      <stop offset="100%" stop-color="#2FE4FF"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="rgba(61,255,154,0.05)" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="360" rx="18" fill="url(#bg)"/>
+  <rect width="1200" height="360" rx="18" fill="url(#grid)"/>
+  <rect x="2" y="2" width="1196" height="356" rx="16" stroke="rgba(61,255,154,0.22)" stroke-width="2"/>
+
+  <!-- Left Rust-Claw Emblem -->
+  <g transform="translate(46,52)">
+    <circle cx="128" cy="128" r="96" stroke="url(#rust)" stroke-width="4" stroke-dasharray="14 10" opacity="0.85"/>
+    <path d="M104 54 C64 62 46 98 52 136 C56 164 74 186 102 198 L112 174 C92 166 80 150 78 130 C76 106 88 86 112 78 Z" fill="url(#rust)"/>
+    <path d="M98 70 L78 46 L108 56 Z" fill="#FF7849"/>
+    <path d="M152 54 C192 62 210 98 204 136 C200 164 182 186 154 198 L144 174 C164 166 176 150 178 130 C180 106 168 86 144 78 Z" fill="url(#rust)"/>
+    <path d="M158 70 L178 46 L148 56 Z" fill="#FF7849"/>
+    <polygon points="128,82 168,111 153,158 103,158 88,111" fill="#061915" stroke="url(#syn)" stroke-width="4"/>
+    <circle cx="128" cy="124" r="13" fill="url(#syn)"/>
+  </g>
+
+  <!-- Center Title Block -->
+  <text x="318" y="96" fill="#FF7849" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="700" letter-spacing="2.4">PURE RUST SUBSTRATE · FINOS FDC3 PR #2204 AUTHOR</text>
+  <text x="318" y="156" fill="#F2FFF8" font-family="Inter, system-ui, sans-serif" font-size="52" font-weight="800" letter-spacing="-1">OPEN AEL</text>
+  <text x="318" y="192" fill="#3DFF9A" font-family="Inter, system-ui, sans-serif" font-size="19" font-weight="600">The Anything-DvP / PvP Agentic Execution Layer</text>
+  <text x="318" y="226" fill="#9AC5B4" font-family="Inter, system-ui, sans-serif" font-size="14">Deterministic 256-lane Rust settlement · Zero-key CE-WOTS+ Enclave · Escrow Credit &amp; Agent Pit</text>
+
+  <!-- Telemetry Pills -->
+  <g font-family="JetBrains Mono, ui-monospace, monospace" font-size="11" font-weight="700">
+    <rect x="318" y="254" width="128" height="28" rx="14" fill="rgba(61,255,154,0.1)" stroke="rgba(61,255,154,0.45)"/>
+    <text x="382" y="272" fill="#3DFF9A" text-anchor="middle">KEYS_HELD: FALSE</text>
+
+    <rect x="458" y="254" width="114" height="28" rx="14" fill="rgba(222,88,51,0.14)" stroke="rgba(255,120,73,0.5)"/>
+    <text x="515" y="272" fill="#FF7849" text-anchor="middle">SCBFT Δ ≡ 0</text>
+
+    <rect x="584" y="254" width="120" height="28" rx="14" fill="rgba(47,228,255,0.1)" stroke="rgba(47,228,255,0.45)"/>
+    <text x="644" y="272" fill="#2FE4FF" text-anchor="middle">32 MCP TOOLS</text>
+  </g>
+
+  <!-- Right 5-Rail Rust-Claw Linkage Diagram -->
+  <g>
+    <!-- Circuit Lines from Central Hub (870, 180) to 5 Rails -->
+    <path d="M870 180 L945 64 L995 64" stroke="#3DFF9A" stroke-width="2.5" opacity="0.85"/>
+    <path d="M870 180 L950 122 L995 122" stroke="#2FE4FF" stroke-width="2.5" opacity="0.85"/>
+    <path d="M870 180 L995 180" stroke="#9945FF" stroke-width="2.5" opacity="0.85"/>
+    <path d="M870 180 L950 238 L995 238" stroke="#F5B041" stroke-width="2.5" opacity="0.85"/>
+    <path d="M870 180 L945 296 L995 296" stroke="#627EEA" stroke-width="2.5" opacity="0.85"/>
+
+    <!-- Central Hub -->
+    <circle cx="870" cy="180" r="36" fill="#08161E" stroke="url(#rust)" stroke-width="3.5"/>
+    <text x="870" y="176" fill="#FF7849" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" text-anchor="middle">AEL</text>
+    <text x="870" y="191" fill="#3DFF9A" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" text-anchor="middle">256-LANE</text>
+
+    <!-- 5 Rail Badges -->
+    <g font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">
+      <rect x="995" y="46" width="166" height="36" rx="9" fill="#071914" stroke="#3DFF9A" stroke-width="1.5"/>
+      <text x="1012" y="68" fill="#3DFF9A">SYN</text><text x="1052" y="68" fill="#D6F5E4" font-size="10.5" font-weight="500">L1 · EscrowBook</text>
+
+      <rect x="995" y="104" width="166" height="36" rx="9" fill="#071620" stroke="#2FE4FF" stroke-width="1.5"/>
+      <text x="1012" y="126" fill="#2FE4FF">XRPL</text><text x="1058" y="126" fill="#D6F5E4" font-size="10.5" font-weight="500">XLS-85/75/65</text>
+
+      <rect x="995" y="162" width="166" height="36" rx="9" fill="#130E24" stroke="#9945FF" stroke-width="1.5"/>
+      <text x="1012" y="184" fill="#C792FF">SOL</text><text x="1052" y="184" fill="#D6F5E4" font-size="10.5" font-weight="500">Token-2022 OUSD</text>
+
+      <rect x="995" y="220" width="166" height="36" rx="9" fill="#1C160A" stroke="#F5B041" stroke-width="1.5"/>
+      <text x="1012" y="242" fill="#F5B041">HBAR</text><text x="1058" y="242" fill="#D6F5E4" font-size="10.5" font-weight="500">VaultDvP · HCS</text>
+
+      <rect x="995" y="278" width="166" height="36" rx="9" fill="#0D1326" stroke="#627EEA" stroke-width="1.5"/>
+      <text x="1012" y="300" fill="#8EA6FF">ETH</text><text x="1052" y="300" fill="#D6F5E4" font-size="10.5" font-weight="500">Sepolia · ENS</text>
+    </g>
+  </g>
+</svg>
