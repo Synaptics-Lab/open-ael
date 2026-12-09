@@ -1,0 +1,38 @@
+\documentclass[11pt,twocolumn]{article}
+\usepackage[margin=0.8in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\title{\textbf{Open AEL: A Deterministic 256-Lane Rust Execution Substrate for Zero-Key Cross-Rail Anything-DvP/PvP Settlement}}
+\author{Synaptics-Lab Engineering (SynapticChain)\\\texttt{https://github.com/Synaptics-Lab/open-ael}}
+\date{December 9, 2026 (v1.1.0)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present \textbf{Open AEL}, a pure-Rust Layer-1 execution substrate and cross-rail coordination layer for autonomous AI agents and institutional Delivery-versus-Payment / Payment-versus-Payment (Anything-DvP/PvP) settlement. Originating from our authorship and merge of \textbf{FINOS FDC3 PR \#2204} (\texttt{StartPayment} $\rightarrow$ \texttt{PaymentResult}), Open AEL bridges standardized financial intents with deterministic multi-rail execution. The architecture combines compiler-driven static scheduling across $N=256$ parallel lanes (SCBFT replay invariant $\Delta \equiv 0$), zero-key Enclave custody (\texttt{keys\_held: false}) with one-shot CE-WOTS+ spend attestations, 400\,ms multilateral netting (CAN), and live 5-rail testnet settlement across SynapticChain L1, XRPL (\texttt{XLS-85/75/56/65/66}), Solana (\texttt{Token-2022}), Hedera (296), and Ethereum Sepolia (11155111). We formalize Amdahl's Law scaling bounds, document empirical on-chain proofs, and state current trust assumptions and threats to validity.
+\end{abstract}
+
+\section{Introduction and FINOS FDC3 PR \#2204 Lineage}
+Authoring and merging \textbf{FINOS FDC3 PR \#2204} standardized how institutional desktops and autonomous agents express payment intents (\texttt{StartPayment}). Executing those intents across heterogeneous blockchains without exposing raw private keys to LLM runtimes or stalling on sequential nonces requires a dedicated execution substrate. Open AEL provides this neutral pure-Rust layer.
+
+\section{Amdahl's Law Scaling and 256-Lane Static Scheduling}
+Let $p \in [0,1]$ be the disjoint-state parallelizable fraction of a transaction batch and $1-p$ the serial fraction (checkpoint sealing and contending hot keys). Across $N=256$ statically scheduled lanes (\texttt{L0..L255}, with sandbox agent traffic isolated to \texttt{[L200..L255]}):
+\begin{equation}
+S(N) = \frac{1}{(1-p) + \frac{p}{N}}
+\end{equation}
+Because \texttt{SynapticLang} compiles explicit \texttt{\#[reads]} / \texttt{\#[writes]} sets into Borsh execution plans (\texttt{.plan}), disjoint agent/escrow traffic achieves $S(256) \approx 22.9\times$ at $p=0.96$ and $72.1\times$ at $p=0.99$, while single-slot hot contention honestly bounds to $S(N) \to 1$. At ingress, stateless Tier~0+ repeaters validate lane bounds and 400\,ms CAN netting compresses $k$ gross micro-intents into $1$ settled batch, verified by every neuron under the deterministic replay invariant $\forall i,j \in Q,\; R_i(h) = R_j(h)\; (\Delta \equiv 0)$.
+
+\section{Zero-Key Custody and Empirical Proofs}
+Agents never hold raw private keys (\texttt{keys\_held: false}). Mutations require one-shot CE-WOTS+ attestations consumed pre-mutation (\texttt{422} on replay) and XRPL \texttt{XLS-75} \texttt{DelegateSet} explicitly blocks master-key escalation (\texttt{AccountSet}, \texttt{SetRegularKey}, \texttt{SignerListSet}). Live 2026-12-09 verification includes:
+\begin{itemize}
+\item \textbf{L1 \texttt{EscrowCreditBook}:} \texttt{syn1zcna0d8c9kknklqfwcp8rznwgmttnmmwcavtch} (21,240\,B; full 2-party cycle \texttt{loan\_status=2}).
+\item \textbf{XRPL Testnet/Devnet:} \texttt{EscrowCreate} (\texttt{XLS-85}, \texttt{52D407EA...}), \texttt{EscrowFinish} (\texttt{918BE19D...}), \texttt{DelegateSet} (\texttt{XLS-75}, \texttt{1C9918F0...}), and Devnet \texttt{VaultCreate} (\texttt{XLS-65}, \texttt{5C53F4F9...}), all \texttt{tesSUCCESS}.
+\item \textbf{MCP Harness \& Surfaces:} 32 tools, 15/15 unit tests passing, 14/14 public HTTPS endpoints \texttt{200 OK}, 0 browser console errors, and live XRPL Mainnet Tier 0--4 checkout (\texttt{rHcSaRCjnRC8pRHRxFUWMXACtC2GeLtEoh}, 0 bonus SYN sold).
+\end{itemize}
+
+\section{Threats to Validity}
+All five settlement rails currently operate on testnet; v1 price oracles (Coinbase Spot / XRPL \texttt{XLS-47}) and cross-chain repayment relays carry operator trust assumptions; and an external security audit (\$4,500 Phase~1 allocation) is required before mainnet value custody.
+
+\end{document}

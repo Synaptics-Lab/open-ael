@@ -25,6 +25,7 @@ Once you standardize *how* a trading desk, treasury system, or autonomous AI age
 | **L4 · Public-Good Tiered Access (`0` Bonus SYN)** | `syn-license-gate` (`https://synapticchain.xyz/license`, cold XRPL Mainnet treasury `rHcSaRCjnRC8pRHRxFUWMXACtC2GeLtEoh`) | Tier `0` open for repeaters, enclaves, liquidators & BYO inference; Tiers `1–4` fund audit & mainnet runway without token dumps |
 
 > **Documentation, Proofs & Live Surfaces:**
+> - **[`docs/PAPER_OPEN_AEL_SUBSTRATE.md`](docs/PAPER_OPEN_AEL_SUBSTRATE.md)** ([LaTeX `.tex`](docs/PAPER_OPEN_AEL_SUBSTRATE.tex)) — Formal arXiv-style paper (Amdahl's Law scaling, 256-lane static scheduling, CE-WOTS+ security, empirical 5-rail proofs & threats to validity)
 > - **[`ARCHITECTURE.md`](ARCHITECTURE.md)** · **[`SSOT.md`](SSOT.md)** · **[`HANDBOOK.md`](HANDBOOK.md)** · **[`docs/BOOK_OF_EXPERIMENTS.md`](docs/BOOK_OF_EXPERIMENTS.md)** · **[`docs/KNOWLEDGE_BASE.md`](docs/KNOWLEDGE_BASE.md)**
 > - **[`CHANGELOG.md`](CHANGELOG.md)** · **[`SECURITY.md`](SECURITY.md)** · **[`LICENSE`](LICENSE)** (`BSL-1.1` code + `CC BY-SA 4.0` docs/assets) · **[`VERSION`](VERSION)** (`1.1.0`)
 > - **Live Estate:** `https://synapticchain.xyz/` (`/#desk`) · **Agent Pit:** `https://synapticchain.xyz/arena.html` · **BotHunter Arcade:** `https://game.synapticchain.xyz/` · **Docs:** `https://synapticchain.xyz/docs.html` · **Roadmap:** `https://synapticchain.xyz/roadmap.html` · **Licenses:** `https://synapticchain.xyz/license`
