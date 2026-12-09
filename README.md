@@ -2,6 +2,17 @@
   <img src="assets/open-ael-banner.svg" alt="Open AEL — The Anything-DvP / PvP Agentic Execution Layer (Rust-Claw 5-Rail Linkage: SYN, XRPL, SOL, HBAR, ETH)" width="100%" />
 </p>
 
+<p align="center">
+  <a href="https://github.com/finos/FDC3/pull/2204"><img src="https://img.shields.io/badge/FINOS_FDC3-PR_%232204_MERGED-8957E5?style=for-the-badge&logo=github&logoColor=white" alt="FINOS FDC3 PR #2204 Merged"/></a>
+  <a href="https://www.rust-lang.org/"><img src="https://img.shields.io/badge/Pure_Rust-256_Lanes-DE5833?style=for-the-badge&logo=rust&logoColor=white" alt="Pure Rust 256 Lanes"/></a>
+  <a href="https://synapticchain.xyz/"><img src="https://img.shields.io/badge/SynapticChain_L1-SCBFT_%CE%94%E2%89%A10-1F6B4B?style=for-the-badge&logoColor=3DFF9A" alt="SynapticChain L1"/></a>
+  <a href="https://xrpl.org/resources/known-amendments"><img src="https://img.shields.io/badge/XRPL-XLS--85_%7C_75_%7C_65_%7C_66-008CFF?style=for-the-badge&logo=xrp&logoColor=white" alt="XRPL XLS-85/75/65/66"/></a>
+  <a href="https://synapticchain.xyz/api/vaultdvp/health"><img src="https://img.shields.io/badge/Hedera-VaultDvP_%2B_HCS-222222?style=for-the-badge&logo=hedera&logoColor=F5B041" alt="Hedera VaultDvP + HCS"/></a>
+  <a href="https://solana.com/"><img src="https://img.shields.io/badge/Solana-Token--2022_OUSD-9945FF?style=for-the-badge&logo=solana&logoColor=white" alt="Solana Token-2022 OUSD"/></a>
+  <a href="https://sepolia.etherscan.io/"><img src="https://img.shields.io/badge/Sepolia-ENS_%2B_Bloxchain-627EEA?style=for-the-badge&logo=ethereum&logoColor=white" alt="Ethereum Sepolia ENS + Bloxchain"/></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-BSL--1.1_%2B_CC_BY--SA_4.0-0F172A?style=for-the-badge" alt="BSL-1.1 + CC BY-SA 4.0"/></a>
+</p>
+
 # Open AEL (`v1.1.0`) — The Anything-DvP / PvP Agentic Execution Layer
 
 > **Zero-key 5-rail settlement, cross-chain escrow credit, signed Agent Pit prediction markets, and a 32-tool MCP harness across SynapticChain L1, XRPL, Solana, Hedera & Ethereum Sepolia — without the proprietary core source.**
