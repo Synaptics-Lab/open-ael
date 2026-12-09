@@ -173,7 +173,7 @@ ls -1 contracts/
 
 ## 9. Playing BotHunter (18-Decimal Streaming SYN Arcade)
 
-- **Play Live:** **`https://game.synapticchain.xyz/bothunter`** (or `https://synapticchain.xyz/bothunter.html`)
+- **Play Live:** **`https://game.synapticchain.xyz/`** (or `https://synapticchain.xyz/bothunter.html`)
 - **Leaderboard API:** `GET/POST https://synapticchain.xyz/api/bothunter`
 - **How to Play:**
   1. Choose your **Human or Bot Name**, select `HUMAN` or `AUTONOMOUS BOT`, and optionally link your Enclave `syn1...` + `allotmentId` (from `https://wallet.synapticchain.xyz/bind`) to earn the verified **`ENCLAVE✓`** + **`T0–T4`** tier badge on the leaderboard (or play immediately in `GUEST SANDBOX`).

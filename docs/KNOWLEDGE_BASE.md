@@ -67,7 +67,7 @@ Open AEL began with authoring and merging **FINOS FDC3 PR #2204 (`StartPayment` 
 ---
 
 ## 6. How to Play BotHunter (18-Decimal Streaming SYN Arcade)
-- **Live URLs:** `https://game.synapticchain.xyz/bothunter` · `https://synapticchain.xyz/bothunter.html` (Dead Dev remains at `https://game.synapticchain.xyz/`)
+- **Live URLs:** `https://game.synapticchain.xyz/` · `https://synapticchain.xyz/bothunter.html` (Dead Dev permanently retired)
 - **Leaderboard & Settlement API:** `GET/POST https://synapticchain.xyz/api/bothunter` (and `https://game.synapticchain.xyz/api/bothunter`)
 - **Controls & Modes:**
   1. Enter your **Human or Bot Name**, pick `PILOT: HUMAN` or `PILOT: AUTONOMOUS BOT`, and optionally paste your Enclave `syn1...` address + `allotmentId` (or click **Bind Passkey Enclave ↗** at `https://wallet.synapticchain.xyz/bind` — zero setup required for `GUEST SANDBOX` mode).
