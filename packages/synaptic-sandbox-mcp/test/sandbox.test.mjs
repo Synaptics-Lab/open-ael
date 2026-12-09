@@ -81,7 +81,19 @@ test('MCP stdio initialize, tools/list, and group airdrop plan', async () => {
 
   assert.equal(responses.length, 3)
   assert.equal(responses[0].result.serverInfo.name, 'synaptic-sandbox-mcp')
-  assert.equal(responses[1].result.tools.length, 21)
+  assert.equal(responses[1].result.tools.length, 28)
+  const toolNames = new Set(responses[1].result.tools.map((t) => t.name))
+  for (const name of [
+    'sandbox_xrpl_amendments',
+    'sandbox_lend_offer',
+    'sandbox_borrow_escrow',
+    'sandbox_loan_status',
+    'sandbox_repay_loan',
+    'sandbox_liquidate_loan',
+    'sandbox_configure_agent_endpoints',
+  ]) {
+    assert.ok(toolNames.has(name), `missing credit/endpoint tool ${name}`)
+  }
   const plan = JSON.parse(responses[2].result.content[0].text)
   assert.equal(plan.ok, true)
   assert.equal(plan.total_syn, 20)

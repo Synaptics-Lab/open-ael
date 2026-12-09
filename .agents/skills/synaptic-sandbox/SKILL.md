@@ -1,11 +1,10 @@
 ---
 name: synaptic-sandbox
 description: >
-  SSOT for the Antigravity Sandbox Harness across all 5 live rails (SynapticChain L1,
-  XRPL Testnet altnet, Solana Devnet, Hedera Testnet 296, Ethereum Sepolia ENS 11155111).
-  Covers enclave-governed allowances (zero agent keys), single guarded onboarding,
-  256-lane partition isolation [200..255], escrows, corridor swaps, token launches,
-  402 paywalls, and Local Repeater / Enclave / node launches.
+  SSOT for the Antigravity Sandbox Harness across all 3 rails (SynapticChain L1,
+  XRPL Testnet altnet, Solana Devnet). Covers enclave-governed allowances (zero
+  agent keys), ADR-888 auto-onboarding, 256-lane partition isolation [200..255],
+  escrows, corridor swaps, token launches, 402 paywalls, and SquashFS node launches.
 ---
 
 # SynapticChain Antigravity Sandbox Harness (SSOT)
@@ -15,23 +14,22 @@ description: >
 
 ---
 
-## 1. Current Setup & 5-Rail Topology
+## 1. Current Setup & Rail Topology (5 estate rails; 3 have direct `sandbox_*` tools)
 
-| Rail | Endpoint / WS | Capabilities in Sandbox & Ecosystem |
+> Estate rails are **5**: L1, XRPL, Solana, **Hedera (296)** and **Ethereum Sepolia (11155111)**. The sandbox MCP currently exposes direct tools only for L1/XRPL/Solana (table below). Hedera/Sepolia are reached via the VaultDvP gate (`/api/vaultdvp/*`, see `ethglobal` skill) and the Bot Desk. Borrow/lend across rails is a **blueprint, not built** — see `.agents/skills/agent-credit-escrow/SKILL.md`.
+
+| Rail | Endpoint / WS | Capabilities in Sandbox |
 |---|---|---|
 | **SynapticChain L1** | `https://nodes.synapticchain.xyz/rpc` (`synapticchain.xyz/api/rpc/`) | 256-lane watermark/bitmap execution, `Token.plan`, `CorridorMarket`, `SynIdentityNFT`, `TAP AgentRegistry`, `McpLicenseNFT`, `govpay.synapticchain.xyz` (`cTZS`, TRA 18 bps TSA) |
-| **XRPL Testnet (`altnet`) / Mainnet Checkout** | `https://s.altnet.rippletest.net:51234` / `wss://s.altnet.rippletest.net:51233` | `EscrowCreate` / `Finish` / `Cancel` (`sandbox_xrpl_escrow`), `xrp-to-susd` / `xrp-to-ckes` corridor swaps (`sandbox_corridor_swap`), `settler-heartbeat`, `synaptic-xrpl-ingest`, plus XRPL Mainnet Destination-Tag license deposits (`syn-license-gate`) |
+| **XRPL Testnet (`altnet`)** | `https://s.altnet.rippletest.net:51234` / `wss://s.altnet.rippletest.net:51233` | `EscrowCreate` / `Finish` / `Cancel` (`sandbox_xrpl_escrow`), `xrp-to-susd` / `xrp-to-ckes` corridor swaps (`sandbox_corridor_swap`), `settler-heartbeat`, `synaptic-xrpl-ingest` (`zeta-1`) |
 | **Solana Devnet** | `https://api.devnet.solana.com` / `wss://api.devnet.solana.com` | Native SOL transfers (`u32` LE `[2,0,0,0,...]` fix), Token-2022 `OUSD` `transfer_checked` + `MemoSq4...` (`sandbox_solana_ousd`), CAN custody pool (`53EJ6Z83TooqVu1HfxbMXdu14VtD53SjhvF18EhaF4X2`) |
-| **Hedera Testnet (Chain `296`)** | `https://testnet.hashio.io/api` / `https://testnet.mirrornode.hedera.com` | `GuardedVault` (`0xfdf133d9CE583833db9E1dA06D4cb88531e3F501`), atomic `DvPEscrow` (`0x777CDc9372a70EFFFA3f023c54E7c674aCf619dF`), SaucerSwap V1 `0.0.19264`, immutable HCS Audit Topic `0.0.11748106`, `vaultdvp` MCP |
-| **Ethereum Sepolia (Chain `11155111`)** | Sepolia ENS (`src/ens.mjs` / `vaultdvp_resolve_ens`) | Counterparty ENS resolution, PQ pubkey discovery, and `vaultdvp.*` text record verification |
 
-### Single Guarded Onboarding Funnel (Funnel Guard)
-- **Canonical Onboarding Skill:** Use **[`synaptic-onboarding`](../synaptic-onboarding/SKILL.md)** as the **ONLY** onboarding entrypoint (all legacy raw-key/secondary onboarding entrances are suspended).
+### Enclave & Wallet-Gated Auto-Onboarding (`wallet.synapticchain.xyz` Single Gate)
 - **Enclave API:** `https://wallet.synapticchain.xyz/api/playground` (`POST /allotments`, `POST /spawn-agent`, `POST /execute`).
-- **Tier Rules (`SSOT.md`):**
-  - **Tier 0 (`FREE`, `$0`):** `1–3` active agents, `1` lane (`[200..255]`), `60 req/min`, **Local Repeater (`local_repeater.mjs` `:8545`)**, **Local Enclave (`local_enclave.mjs` `:8413`)**, and local non-validating observer node (`scripts/start-local-node.sh`).
-  - **Tiers 1–3 (`BUILDER $29`, `OPERATOR $99`, `SYNDICATE $399`):** Upgraded via custom `?claim=clm_lic_...` link; expands active agents (`5`/`16`/`64`), parallel lanes (`4`/`16`/`64`), commercial `x402` routes, and Arena inference rigs.
-  - **Tier 4 (`FOUNDER $1,250`, capped at `10` seats):** `256` agents, all `256` lanes, `0%` lifetime fee, lifetime support, and **EXCLUSIVE Consensus Validator Eligibility (ONLY Tier 4 may run a validator)**.
+- **Single-Gate Onboarding (ADR-888 + ADR-662 Addendum):**
+  - **Headless / MCP (`sandbox_agent_onboard`):** Routes strictly through `https://wallet.synapticchain.xyz/api/playground/spawn-agent`. If `SANDBOX_SPAWN_TOKEN` is not set (standard external Antigravity user), `enclave.mjs` automatically loads/creates a local Enclave keypair at `~/.synaptic/enclave.json` (`0600`, never exposed to the LLM) and self-signs `synaptic-bind-enclave-v1:<ownerAddress>` (`verifyEnclaveSignature`), enforcing the 3-agent cap per owner.
+  - **Operator Override (`SANDBOX_SPAWN_TOKEN`):** Optional for operator/CI runners — set in `~/.gemini/antigravity/mcp_config.json` (`mcpServers["synaptic-sandbox"].env.SANDBOX_SPAWN_TOKEN`) from `delta:/root/.synaptic/vault/vault.env` (never print or commit the raw value).
+  - **QR Scan-to-Claim (`SYNAPTIC_ONBOARD_ISOLATE=1`):** Unlinked external `POST https://nodes.synapticchain.xyz/api/onboard` calls return `202 pending_claim` (`0 SYN`) with `claim_url` (`https://wallet.synapticchain.xyz/bind?claim=<id>`) until scanned/confirmed in `wallet.synapticchain.xyz`.
 - **Zero-Key Rule:** Agents **never** hold, pass, or receive private keys. `policy.mjs` (`assertNoKeyMaterial`) rejects `private_key`/`seed`/`mnemonic`/`key_file` inputs, and `sandbox_agent_onboard` redacts any upstream `private_key` field.
 
 ---
@@ -71,10 +69,9 @@ description: >
 | `sandbox_relay_status` | L1 Relay | Check stateless Agent Relay readiness (`<50MB` RAM, WS firehose, `[200..255]`) |
 | `sandbox_relay_batch` | L1 Relay | Forward pre-signed transaction batches via `syn_sendTransactionBatch` (`keys_held: false`) |
 
-### Local Repeater, Local Enclave & Node Rules
-- **Local Enclave (`Tier 0+`):** `node packages/synaptic-sandbox-mcp/examples/local_enclave.mjs` (`127.0.0.1:8413`, `0600` `~/.synaptic/enclave.json`, `/health` + allowlisted `/attest`).
-- **Local Stateless Repeater (`Tier 0+`):** `node packages/synaptic-sandbox-mcp/examples/local_repeater.mjs` (`127.0.0.1:8545`, `<50MB` RAM, forwards JSON-RPC + checks `:8413/health`) and `sandbox_relay_status` / `sandbox_relay_batch` (`[200..255]`).
-- **Observer Node (`Tier 0+`) vs. Validator (`Tier 4 ONLY`):** Anyone can run `./scripts/start-local-node.sh` or `sandbox_node_launch` locally as an observer; joining the consensus validator set requires **Tier 4 (`FOUNDER`)**.
+### Agent Relay vs. Follower Node Status
+- **Full Follower Node (Implemented):** `sandbox_node_launch` / `sandbox_node_stop` boot a full `synaptic-node` follower container from the SquashFS/bundle image (`--mode cortex`).
+- **Lightweight Agent Relay (Implemented):** `sandbox_relay_status` / `sandbox_relay_batch` let any agent run as a stateless `<50MB` RAM relay forwarding pre-signed batches on `[200..255]` with zero RocksDB overhead.
 
 ---
 
@@ -123,7 +120,7 @@ This skill powers a **no-code, voice/chat-first public vertical** where users wh
 5. **Multi-Rail Swap / Escrow:** `sandbox_corridor_swap`, `sandbox_xrpl_escrow`, `sandbox_solana_ousd`.
 6. **HTTP 402 Paywall:** `sandbox_api_paywall_spec` (`api.synapticchain.xyz`).
 7. **256-Lane Stunt (`0.40 SYN · 1/day`):** `synapticchain.xyz` `#stuntCard` (bound to header Enclave).
-8. **Autonomous Loop, Local Enclave & Local Repeater (Tier `0+`):** `examples/local_enclave.mjs` (`http://127.0.0.1:8413`), `examples/local_repeater.mjs` (`http://127.0.0.1:8545`), `examples/ptb_tswp_harness.mjs`, and `examples/autonomous_agent_loop.mjs`.
+8. **Autonomous Loop & Local Repeater:** `examples/autonomous_agent_loop.mjs` (auto-discovers active allotment from `CREATOR_WALLET`) + `examples/local_repeater.mjs` (`http://127.0.0.1:8545` + local BYOK Enclave `http://127.0.0.1:8413`).
 
 ### DvP & PvP Live Demos (Proven On-Chain)
 - **Playground UI:** `https://synapticchain.xyz/` (**BOT DESK** & **AGENTS**), `https://synapticchain.xyz/visualchain.html` (**BOT DESK** → **WEB4 AGENT PLAYGROUND**), `https://wallet.synapticchain.xyz/` (**My Linked Agents**), and `https://api.synapticchain.xyz/` (**x402 Marketplace** + **AGENTS**).
@@ -149,22 +146,40 @@ When a user speaks a business or on-chain activity request, map it directly to *
 | *"Swap across rails / run a PvP corridor"* | `sandbox_corridor_swap` + `sandbox_solana_ousd` (`Token-2022 OUSD`) + `ISO20022Payment` |
 | *"Show my balances and live receipts"* | `sandbox_status` + `BOT DESK` (`synapticchain.xyz`) / `AGENTS` drawer |
 | *"Raise a BankerX FDC3 intent & settle on Solana"* | `bankerx.synapticchain.xyz` / `terminal.synapticchain.xyz` (`FDC3 3.0 raiseIntent`) + `sandbox_solana_ousd` (`Token-2022 RequiredMemoTransfers`) → live Solana Devnet & L1 receipts |
+| *"Execute a Hedera interop StartPayment (VaultDvP / `agent-dvp-01`)"* | `vaultdvp_start_payment` (`POST /fdc3/startPayment`, FINOS FDC3 PR #2204) → `GuardedVault` / `DvPEscrow` / SaucerSwap V1 + HCS `0.0.11748106` + Sepolia Bloxchain `BasicAccount` (`0x0AF4eA2a...`) & `vaultdvp-agent.eth` |
 | *"Deploy a quick Web4 app / 402 API to Vercel"* | Scaffold Next.js + `web4-wallet-connector` + `sandbox_api_paywall_spec` → `vercel --prod` (`.agents/skills/synapticchain-vercel-app/SKILL.md`) |
 | *"Run my agent autonomously"* | `sandbox_heartbeat_tick`, `examples/autonomous_agent_loop.mjs`, `examples/local_repeater.mjs` |
 
 ### Split-Screen Projector & Live Demo Talking Points (SynapticChain Advantages)
 When running live conversational demos with a browser in split-screen:
 - **256-Lane Parallelism & Sub-500ms Finality:** Independent nonce lanes (`0..255`, `[200..255]` sandbox-isolated) + lock-free S=0 state eliminate single-lane mempool bottlenecks.
-- **CCC Zero-Key Enclave Custody:** Passkey Enclave (`wallet.synapticchain.xyz/bind`) + local MCP enclave (`~/.synaptic/enclave.json`) keep private keys out of LLM context (`keys_held: false`) with hard tiered caps (`3` active agents on Tier `0`, scaling up to `256` on Tier `4`).
-- **True 5-Rail DvP, PvP & Guarded Settlement:** Atomic `PTB+TSWP` + `X402` on L1, Solana Token-2022 (`RequiredMemoTransfers` `OUSD`), XRPL `EscrowCreate`, Hedera (`GuardedVault` + `DvPEscrow` + HCS `0.0.11748106`), Ethereum Sepolia ENS (`11155111`), **FINOS FDC3 3.0** (`raiseIntent`), and **ISO 20022 (`pacs.008`)** — all yielding verifiable on-chain receipts (`explorer.synapticchain.xyz`, `explorer.solana.com/?cluster=devnet`, `hashscan.io/testnet/topic/0.0.11748106`).
+- **CCC Zero-Key Enclave Custody:** Passkey Enclave (`wallet.synapticchain.xyz/bind`) + local MCP enclave (`~/.synaptic/enclave.json`) keep private keys out of LLM context (`keys_held: false`) with hard per-currency caps (`3 active agents/owner`).
+- **True Multi-Rail DvP & PvP:** Atomic `PTB+TSWP` + `X402` on L1, Solana Token-2022 (`RequiredMemoTransfers` `OUSD`), XRPL `EscrowCreate`, **FINOS FDC3 3.0** (`raiseIntent`), and **ISO 20022 (`pacs.008`)** — all yielding verifiable on-chain receipts (`explorer.synapticchain.xyz`, `explorer.solana.com/?cluster=devnet`, **BOT DESK**).
 
 # 2. Run the public-only first-user walkthrough (no Docker node steps)
 node packages/synaptic-sandbox-mcp/examples/public_demo_walkthrough.mjs
 
-# 3. Run the plain-English PTB + X402-TSWP harness
-node packages/synaptic-sandbox-mcp/examples/ptb_tswp_harness.mjs
+# 3. Run the 5-minute developer end-to-end walkthrough
+node packages/synaptic-sandbox-mcp/examples/demo_walkthrough.mjs
 
-# 4. Run Local Enclave (:8413) + Local Repeater (:8545) (Tier 0+)
-node packages/synaptic-sandbox-mcp/examples/local_enclave.mjs &
-node packages/synaptic-sandbox-mcp/examples/local_repeater.mjs
+# 3. Run the 5-wallet × 256-lane simultaneous L1 stunt (1,280 txs on delta)
+ssh root@delta 'set -a && source /root/.synaptic/vault/vault.env && set +a && SYNAPTIC_RPC=http://100.126.201.109:8545/ PYTHONPATH=/opt/synapticchain/sdks/python/src python3 -u /opt/synapticchain/stunt_5wallets_256lanes.py'
 ```
+
+
+## Cross-Chain Credit Layer & BYO Agent API / Inference Endpoints (Tools #22–28)
+
+The MCP harness (`packages/synaptic-sandbox-mcp`) exposes **28 tools** total (21 core + 6 credit/XRPL-amendment tools + `sandbox_configure_agent_endpoints`), all preserving `keys_held: false`:
+
+- **Live L1 `EscrowCreditBook` (Testnet):** `syn1zcna0d8c9kknklqfwcp8rznwgmttnmmwcavtch`
+- **Credit & XRPL Amendment Tools:** `sandbox_xrpl_amendments`, `sandbox_lend_offer`, `sandbox_borrow_escrow`, `sandbox_loan_status`, `sandbox_repay_loan`, `sandbox_liquidate_loan`
+- **BYO Agent API & Inference Config:** `sandbox_configure_agent_endpoints` — agents configure their own LLM inference endpoint (`SYNAPTIC_AGENT_INFERENCE_URL`, `SYNAPTIC_AGENT_INFERENCE_MODEL`), custom strategy/signal API (`SYNAPTIC_AGENT_API_URL`), and local token env var name (`SYNAPTIC_AGENT_AUTH_ENV`). Raw inference tokens and wallet private keys are never accepted or transmitted to SynapticChain.
+- **Full-Page Bot Desk UI:** `https://synapticchain.xyz/#desk` (`#dk-credit-panel` + `#dk-byo-panel`).
+
+## Licensing Tier Gating & Live XRPL Mainnet Upgrade (`rHcSaRCjnRC8pRHRxFUWMXACtC2GeLtEoh`)
+- The MCP harness enforces fail-closed Tier `0–4` entitlements via `SYN_LICENSE_GATE_URL` (`GET /api/license/entitlement/:owner`):
+  - **Tier 0 (`FREE`):** Repeater (`sandbox_relay_*`, `observer` node), permissionless liquidator, BYO endpoints, small single-rail borrows (`<= 50`).
+  - **Tier 1 (`BUILDER`, `$29`):** `sandbox_lend_offer`.
+  - **Tier 2 (`OPERATOR`, `$99`):** Multi-rail or `> 50` principal borrows (`sandbox_borrow_escrow`).
+  - **Tier 4 (`FOUNDER`, `$1,250`):** `sandbox_node_launch` (`mode: "cortex"` validator).
+- **To purchase/upgrade a tier:** `POST /api/license/checkout/xrpl` → send exact `expected_xrp` + `destination_tag` to live XRPL Mainnet treasury `rHcSaRCjnRC8pRHRxFUWMXACtC2GeLtEoh` → verify via `POST /api/license/verify-xrpl` → redeem `clm_lic_...` at `https://wallet.synapticchain.xyz/bind`.

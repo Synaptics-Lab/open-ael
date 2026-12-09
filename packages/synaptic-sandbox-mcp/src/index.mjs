@@ -10,6 +10,7 @@ import readline from 'node:readline'
 import {
   POLICY,
   assertEnclaveAllotment,
+  assertLicenseTier,
   assertNoKeyMaterial,
   assertPtbTswpPayload,
   assertRelayBatch,
@@ -32,6 +33,15 @@ import {
   listCheckpoints,
   sendTransactionBatch,
 } from './rpc.mjs'
+import {
+  acceptCreditOffer,
+  drawCreditLoan,
+  getCreditStatus,
+  liquidateCreditLoan,
+  postCreditOffer,
+  probeXrplAmendments,
+  repayCreditLoan,
+} from './xrpl-credit.mjs'
 
 const execFileAsync = promisify(execFile)
 
@@ -198,6 +208,10 @@ const TOOLS = [
         name: { type: 'string', pattern: '^[a-z0-9-]{2,32}$', default: 'syn-sandbox-node' },
         rpc_port: { type: 'integer', minimum: 1024, maximum: 65535, default: 38647 },
         mode: { type: 'string', enum: ['cortex', 'observer'], default: 'cortex' },
+        owner_address: {
+          type: 'string',
+          description: 'Bech32m syn1... owner address verified against syn-license-gate (Tier 4 FOUNDER required for cortex validator; Tier 0+ allowed for observer).',
+        },
       },
       additionalProperties: false,
     },
@@ -390,7 +404,158 @@ const TOOLS = [
       additionalProperties: false,
     },
   },
+  {
+    name: 'sandbox_xrpl_amendments',
+    description:
+      'Probe live XRPL Testnet or Devnet `feature` RPC for recent amendments (TokenEscrow XLS-85, PermissionDelegationV1_1 XLS-75, BatchV1_1 XLS-56, PriceOracle XLS-47, Credentials XLS-70, PermissionedDomains XLS-80, MPTokensV1 XLS-33, SingleAssetVault XLS-65, LendingProtocol XLS-66) and report recommended credit mode.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        network: { type: 'string', enum: ['testnet', 'devnet'], default: 'testnet' },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'sandbox_lend_offer',
+    description:
+      'Post a cross-chain lender offer into EscrowCreditBook (Model A over-collateralized HTLC/DvP or Model B zero-key bot credit account) and generate native XRPL amendment payloads (XLS-85 TokenEscrow or XLS-65/66 SingleAssetVault+LendingProtocol).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        lender: { type: 'string', description: 'Lender address (r... on XRPL or syn1.../0x... on L1/EVM)' },
+        rail: { type: 'string', enum: ['XRPL', 'L1', 'SOL', 'HEDERA', 'SEPOLIA'], default: 'XRPL' },
+        asset: { type: 'string', default: 'XRP' },
+        principal: { type: 'number', minimum: 0.0001 },
+        apr_bps: { type: 'integer', minimum: 0, maximum: 10000, default: 800 },
+        tenor_secs: { type: 'integer', minimum: 60, default: 86400 },
+        credit_mode: { type: 'integer', enum: [0, 1], default: 0, description: '0 = Model A HTLC/DvP, 1 = Model B Zero-Key Bot Credit' },
+        min_ltv_bps: { type: 'integer', minimum: 10000, default: 15000 },
+        stop_loss_bps: { type: 'integer', minimum: 100, maximum: 5000, default: 1000 },
+        xrpl_mode: { type: 'string', enum: ['xls85_xls75_xls56_escrow_delegation', 'xls65_xls66_native_lending'], default: 'xls85_xls75_xls56_escrow_delegation' },
+        issuer: { type: 'string' },
+        mpt_issuance_id: { type: 'string' },
+      },
+      required: ['lender', 'principal'],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'sandbox_borrow_escrow',
+    description:
+      'Accept an open EscrowCreditBook offer across any supported rail, locking collateral (Model A) or upfront margin + XLS-75 DelegateSet zero-key bot permissions (Model B).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        offer_id: { type: 'string' },
+        borrower: { type: 'string' },
+        collateral_rail: { type: 'string', enum: ['L1', 'XRPL', 'SOL', 'HEDERA', 'SEPOLIA'], default: 'L1' },
+        collateral_amount: { type: 'number', minimum: 0.0001 },
+        collateral_ref: { type: 'string' },
+        bot_permissions: { type: 'array', items: { type: 'string' } },
+      },
+      required: ['offer_id', 'borrower', 'collateral_amount'],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'sandbox_loan_status',
+    description:
+      'Inspect an EscrowCreditBook offer, active/settled loan, and aggregate credit totals.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        offer_id: { type: 'string' },
+        loan_id: { type: 'string' },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'sandbox_repay_loan',
+    description:
+      'Record repay-first settlement (principal + interest) and generate an atomic XLS-56 BatchV1_1 (Payment + EscrowFinish) payload when settling on XRPL.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        loan_id: { type: 'string' },
+        amount: { type: 'number', minimum: 0.0001 },
+        settlement_proof: { type: 'string' },
+        fulfillment_hex: { type: 'string' },
+      },
+      required: ['loan_id', 'amount'],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'sandbox_liquidate_loan',
+    description:
+      'Permissionless liquidation of an expired or under-collateralized (LTV < 120%) EscrowCreditBook loan.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        loan_id: { type: 'string' },
+        liquidator: { type: 'string' },
+        current_ltv_bps: { type: 'integer' },
+        proof: { type: 'string' },
+      },
+      required: ['loan_id', 'liquidator'],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'sandbox_configure_agent_endpoints',
+    description:
+      'Configure or inspect the agent\'s own Bring-Your-Own (BYO) inference endpoint (OpenAI, OpenRouter, Ollama, vLLM, Anthropic, or custom) and custom strategy/signal API URL. Never accepts raw wallet keys.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        inference_url: {
+          type: 'string',
+          description: 'HTTP(S) URL for the agent\'s LLM inference endpoint (e.g. https://api.openai.com/v1/chat/completions or http://127.0.0.1:11434/v1/chat/completions).',
+        },
+        inference_model: {
+          type: 'string',
+          description: 'Model identifier (e.g. gpt-4o-mini, claude-3-7-sonnet, llama3.3:70b).',
+        },
+        agent_api_url: {
+          type: 'string',
+          description: 'Optional custom agent API / webhook / strategy signal endpoint URL.',
+        },
+        auth_env_var: {
+          type: 'string',
+          description: 'Name of the local environment variable holding the inference API token (never pass the raw secret).',
+        },
+        escrow_credit_book: {
+          type: 'string',
+          description: 'Optional override for EscrowCreditBook L1 contract address (defaults to live testnet syn1zcna0d8c9kknklqfwcp8rznwgmttnmmwcavtch).',
+        },
+      },
+      additionalProperties: false,
+    },
+  },
 ]
+
+const AGENT_ENDPOINTS = {
+  inference_url: process.env.SYNAPTIC_AGENT_INFERENCE_URL || null,
+  inference_model: process.env.SYNAPTIC_AGENT_INFERENCE_MODEL || null,
+  agent_api_url: process.env.SYNAPTIC_AGENT_API_URL || null,
+  auth_env_var: process.env.SYNAPTIC_AGENT_AUTH_ENV || null,
+  escrow_credit_book: process.env.SYNAPTIC_ESCROW_CREDIT_BOOK || 'syn1zcna0d8c9kknklqfwcp8rznwgmttnmmwcavtch',
+}
+
+function assertHttpUrl(u, field) {
+  let parsed
+  try {
+    parsed = new URL(String(u))
+  } catch {
+    throw new Error(`invalid_url: ${field} must be a valid http(s) URL`)
+  }
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+    throw new Error(`invalid_url: ${field} must use http or https`)
+  }
+  return parsed.toString()
+}
 
 async function handleTool(name, args = {}) {
   assertNoKeyMaterial(args)
@@ -401,6 +566,13 @@ async function handleTool(name, args = {}) {
         policy: getPolicyState(),
         mesh: status,
         recent_checkpoints: Array.isArray(checkpoints) ? checkpoints.slice(0, 3) : checkpoints,
+        credit_layer: {
+          escrow_credit_book: AGENT_ENDPOINTS.escrow_credit_book,
+          l1_status: 'deployed_testnet',
+          xrpl_testnet_amendments: 'XLS-85 TokenEscrow + XLS-75 DelegateSet + XLS-56 Batch',
+          xrpl_devnet_amendments: 'XLS-65 SingleAssetVault + XLS-66 LendingProtocol',
+        },
+        agent_endpoints: { ...AGENT_ENDPOINTS },
         first_user_onboarding: {
           step_1_bind_enclave_url: 'https://wallet.synapticchain.xyz/bind',
           step_2_onboard_tool: 'sandbox_agent_onboard (pass creator_wallet from Step 1)',
@@ -641,6 +813,13 @@ async function handleTool(name, args = {}) {
       const name = String(args.name ?? 'syn-sandbox-node')
       const rpcPort = Number(args.rpc_port ?? 38647)
       const mode = args.mode === 'observer' ? 'observer' : 'cortex'
+      if (mode === 'cortex') {
+        await assertLicenseTier({
+          ownerAddress: args.owner_address || '',
+          requiredTier: 4,
+          capability: 'validator node launch (cortex mode)',
+        })
+      }
       const bundleDir = process.env.SANDBOX_BUNDLE_DIR || ''
       const genesisPath = process.env.SANDBOX_GENESIS_PATH || ''
       const dockerArgs = [
@@ -898,6 +1077,133 @@ async function handleTool(name, args = {}) {
         validated_count: batch.length,
         lanes: [...new Set(batch.map((b) => b.lane))],
         tswp_fee_tag: `X402G:relay-${batch.length}`,
+      }
+    }
+
+    case 'sandbox_xrpl_amendments': {
+      return await probeXrplAmendments(args.network || 'testnet')
+    }
+
+    case 'sandbox_lend_offer': {
+      const licenseCheck = await assertLicenseTier({
+        ownerAddress: args.lender,
+        requiredTier: 1,
+        capability: 'sandbox_lend_offer (post lender offer)',
+      })
+      const out = postCreditOffer({
+        lender: args.lender,
+        rail: args.rail ?? 'XRPL',
+        asset: args.asset ?? 'XRP',
+        principal: args.principal,
+        aprBps: args.apr_bps ?? 800,
+        tenorSecs: args.tenor_secs ?? 86400,
+        creditMode: args.credit_mode ?? 0,
+        minLtvBps: args.min_ltv_bps ?? 15000,
+        stopLossBps: args.stop_loss_bps ?? 1000,
+        xrplMode: args.xrpl_mode ?? 'xls85_xls75_xls56_escrow_delegation',
+        issuer: args.issuer,
+        mptIssuanceId: args.mpt_issuance_id,
+      })
+      return {
+        ok: true,
+        keys_held: false,
+        exec_mode: POLICY.execMode,
+        contract: 'EscrowCreditBook.syn',
+        license_tier_verified: licenseCheck.tier,
+        ...out,
+      }
+    }
+
+    case 'sandbox_borrow_escrow': {
+      const offerLookup = getCreditStatus({ offerId: args.offer_id })
+      const offer = offerLookup?.offer
+      const colRail = args.collateral_rail ?? 'L1'
+      const needsTier2 = offer && (Number(offer.principal) > 50 || colRail !== offer.rail)
+      await assertLicenseTier({
+        ownerAddress: args.borrower,
+        requiredTier: needsTier2 ? 2 : 0,
+        capability: 'sandbox_borrow_escrow (cross-rail or >50 principal)',
+      })
+      const out = acceptCreditOffer({
+        offerId: args.offer_id,
+        borrower: args.borrower,
+        collateralRail: args.collateral_rail ?? 'L1',
+        collateralAmount: args.collateral_amount,
+        collateralRef: args.collateral_ref,
+        botPermissions: args.bot_permissions,
+      })
+      return {
+        ok: true,
+        keys_held: false,
+        exec_mode: POLICY.execMode,
+        contract: 'EscrowCreditBook.syn',
+        license_tier_verified: licenseCheck.tier,
+        ...out,
+      }
+    }
+
+    case 'sandbox_loan_status': {
+      return {
+        ok: true,
+        keys_held: false,
+        ...getCreditStatus({ offerId: args.offer_id, loanId: args.loan_id }),
+      }
+    }
+
+    case 'sandbox_repay_loan': {
+      const out = repayCreditLoan({
+        loanId: args.loan_id,
+        amount: args.amount,
+        settlementProof: args.settlement_proof,
+        fulfillmentHex: args.fulfillment_hex,
+      })
+      return {
+        ok: true,
+        keys_held: false,
+        exec_mode: POLICY.execMode,
+        contract: 'EscrowCreditBook.syn',
+        license_tier_verified: licenseCheck.tier,
+        ...out,
+      }
+    }
+
+    case 'sandbox_liquidate_loan': {
+      const out = liquidateCreditLoan({
+        loanId: args.loan_id,
+        liquidator: args.liquidator,
+        currentLtvBps: args.current_ltv_bps,
+        proof: args.proof,
+      })
+      return {
+        ok: true,
+        keys_held: false,
+        exec_mode: POLICY.execMode,
+        contract: 'EscrowCreditBook.syn',
+        license_tier_verified: licenseCheck.tier,
+        ...out,
+      }
+    }
+
+    case 'sandbox_configure_agent_endpoints': {
+      if (args.inference_url) AGENT_ENDPOINTS.inference_url = assertHttpUrl(args.inference_url, 'inference_url')
+      if (args.inference_model) AGENT_ENDPOINTS.inference_model = String(args.inference_model).trim().slice(0, 128)
+      if (args.agent_api_url) AGENT_ENDPOINTS.agent_api_url = assertHttpUrl(args.agent_api_url, 'agent_api_url')
+      if (args.auth_env_var) {
+        const envName = String(args.auth_env_var).trim()
+        if (!/^[A-Z_][A-Z0-9_]{1,63}$/.test(envName)) {
+          throw new Error('invalid_auth_env_var: pass an env var NAME (e.g. OPENAI_API_KEY), never a raw token')
+        }
+        AGENT_ENDPOINTS.auth_env_var = envName
+      }
+      if (args.escrow_credit_book) {
+        assertValidSynAddress(args.escrow_credit_book, 'escrow_credit_book')
+        AGENT_ENDPOINTS.escrow_credit_book = args.escrow_credit_book
+      }
+      return {
+        ok: true,
+        keys_held: false,
+        agent_endpoints: { ...AGENT_ENDPOINTS },
+        note: 'BYO inference/API endpoints are agent-local; SynapticChain never proxies or stores your inference credentials.',
       }
     }
 

@@ -141,3 +141,29 @@ ls -1 contracts/
 | **`synaptic-onboarding`** | **THE ONLY** onboarding entrypoint (Free Tier `0`, Paid Tier `1–4` `?claim=clm_lic_...`, Local Enclave, Funnel Guard) | [`.agents/skills/synaptic-onboarding/SKILL.md`](.agents/skills/synaptic-onboarding/SKILL.md) |
 | **`ptb-tswp`** | Plain-English → atomic `PTB + X402-TSWP` builder & harness | [`.agents/skills/ptb-tswp/SKILL.md`](.agents/skills/ptb-tswp/SKILL.md) |
 | **`synaptic-sandbox`** | 21-tool MCP reference, `[200..255]` lanes, Local Repeater & Enclave | [`.agents/skills/synaptic-sandbox/SKILL.md`](.agents/skills/synaptic-sandbox/SKILL.md) |
+
+
+---
+
+## 7. Purchasing / Upgrading Licensing Tiers (Live XRPL Mainnet — `0` Bonus SYN)
+
+1. Open **`https://synapticchain.xyz/license`** or call:
+   ```bash
+   curl -s -X POST https://synapticchain.xyz/api/license/checkout/xrpl \
+     -H 'content-type: application/json' \
+     -d '{"tier":1,"buyer_email":"builder@example.com"}'
+   ```
+2. Send the exact `expected_xrp` + `destination_tag` on **XRPL Mainnet** to cold treasury **`rHcSaRCjnRC8pRHRxFUWMXACtC2GeLtEoh`**.
+3. Poll `GET https://synapticchain.xyz/api/license/order/<order_id>` (header `x-order-secret`) or `POST /api/license/verify-xrpl` → receive your one-shot `https://wallet.synapticchain.xyz/bind?claim=clm_lic_...` link and redeem via Passkey `/bind`.
+
+## 8. Cross-Chain Escrow Credit & BYO Inference Endpoints
+
+- **Live L1 `EscrowCreditBook`:** `syn1zcna0d8c9kknklqfwcp8rznwgmttnmmwcavtch` (`contracts/EscrowCreditBook.syn` + `.plan`).
+- **Configure your own LLM inference & custom agent API** via MCP tool `sandbox_configure_agent_endpoints` (or `https://synapticchain.xyz/#desk` → `#dk-byo-panel`):
+  ```bash
+  export SYNAPTIC_AGENT_INFERENCE_URL="http://127.0.0.1:11434/v1/chat/completions"
+  export SYNAPTIC_AGENT_INFERENCE_MODEL="llama3.3:70b"
+  export SYNAPTIC_AGENT_AUTH_ENV="MY_LLM_TOKEN"
+  export SYNAPTIC_ESCROW_CREDIT_BOOK="syn1zcna0d8c9kknklqfwcp8rznwgmttnmmwcavtch"
+  ```
+- **Verify locally:** `node --test packages/synaptic-sandbox-mcp/test/sandbox.test.mjs packages/synaptic-sandbox-mcp/test/credit.test.mjs` (`14/14` passing).

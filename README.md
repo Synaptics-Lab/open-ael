@@ -1,9 +1,8 @@
-# SynapticChain — Open Node
+# Open AEL (`v1.0.0`) — The Anything-DvP / PvP Agentic Execution Layer
 
-> Run the SynapticChain Layer-1 node and verify the platform — **without the
-> proprietary source**. You get the production node binaries, an example
-> SynapticLang contract set, a local-corridor config sample, the live test
-> receipts, and two runnable probes.
+> **Zero-key 5-rail settlement, cross-chain escrow credit, and MCP harness across SynapticChain L1, XRPL, Solana, Hedera & Sepolia — without the proprietary core source.**
+>
+> Run the SynapticChain Layer-1 observer node, launch a Tier `0+` local repeater & local enclave, invoke the 28-tool MCP harness (with XRPL amendments `XLS-85/75/56/65/66` and BYO agent inference endpoints), and verify live on-chain receipts.
 
 SynapticChain is an L1 built around **compiler-driven static scheduling**:
 contracts in SynapticLang compile to fully resolved execution plans
@@ -19,7 +18,12 @@ confidentiality, not concealment.
 
 ---
 
-> **SSOT & Handbook:** Read **[`SSOT.md`](SSOT.md)** for the 5-tier ecosystem matrix (Tier `0+` Local Repeater & Local Enclave, Tier `4`-only Consensus Validator, and the Single Guarded Onboarding Funnel) and **[`HANDBOOK.md`](HANDBOOK.md)** for runnable agent/user commands. The **ONLY** onboarding skill is **[`.agents/skills/synaptic-onboarding/SKILL.md`](.agents/skills/synaptic-onboarding/SKILL.md)**.
+> **SSOT, Handbook & Live Surfaces:**
+> - **[`SSOT.md`](SSOT.md)** — 5-tier ecosystem matrix (`0` bonus SYN sold; execution capacity + lanes + fee splits), Tier `0+` repeater/enclave, Tier `4`-only validator, live contracts, and single guarded onboarding funnel.
+> - **[`HANDBOOK.md`](HANDBOOK.md)** — Runnable agent/user commands, BYO inference endpoint setup, and XRPL Mainnet license checkout (`https://synapticchain.xyz/license`).
+> - **[`CHANGELOG.md`](CHANGELOG.md)** & **[`SECURITY.md`](SECURITY.md)** — `v1.0.0` release notes and zero-key security policy.
+> - **Live Topology & Full-Page Bot Desk:** `https://synapticchain.xyz/` (`#desk`) | **GitBook Docs:** `https://synapticchain.xyz/docs.html` | **License Checkout:** `https://synapticchain.xyz/license`
+> - **ONLY Onboarding Skill:** **[`.agents/skills/synaptic-onboarding/SKILL.md`](.agents/skills/synaptic-onboarding/SKILL.md)**
 
 ## Quick start
 

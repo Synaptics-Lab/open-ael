@@ -17,6 +17,60 @@ export const POLICY = {
   maxBatchSize: Number(process.env.SANDBOX_MAX_BATCH ?? 50),
   laneMin: Number(process.env.SANDBOX_LANE_MIN ?? 200),
   laneMax: Number(process.env.SANDBOX_LANE_MAX ?? 255),
+  licenseGateUrl: process.env.SYN_LICENSE_GATE_URL || 'https://synapticchain.xyz',
+  xrplMainnetTreasury: 'rHcSaRCjnRC8pRHRxFUWMXACtC2GeLtEoh',
+}
+
+export const TIER_NAMES = {
+  0: 'FREE ($0)',
+  1: 'BUILDER ($29)',
+  2: 'OPERATOR ($99)',
+  3: 'SYNDICATE ($399)',
+  4: 'FOUNDER ($1,250)',
+}
+
+/**
+ * Resolve owner's license tier (0..4) from syn-license-gate.
+ * Fail-closed: returns 0 if ownerAddress is missing or the gate is unreachable.
+ */
+export async function resolveLicenseTier(ownerAddress) {
+  if (POLICY.execMode === 'dry-run' && process.env.SANDBOX_TEST_LICENSE_TIER !== undefined) {
+    const t = Number(process.env.SANDBOX_TEST_LICENSE_TIER)
+    return Number.isInteger(t) && t >= 0 && t <= 4 ? t : 0
+  }
+  const owner = String(ownerAddress || '').trim()
+  if (!owner) return 0
+  try {
+    const base = POLICY.licenseGateUrl.replace(/\/$/, '')
+    const res = await fetch(`${base}/api/license/entitlement/${encodeURIComponent(owner)}`, {
+      signal: AbortSignal.timeout(3000),
+    })
+    if (!res.ok) return 0
+    const data = await res.json()
+    const t = Number(data?.tier ?? 0)
+    return Number.isInteger(t) && t >= 0 && t <= 4 ? t : 0
+  } catch {
+    return 0
+  }
+}
+
+/**
+ * Fail-closed Tier 0..4 gate for privileged harness operations.
+ * On denial, includes exact XRPL Mainnet checkout instructions so agents can upgrade.
+ */
+export async function assertLicenseTier({ ownerAddress, requiredTier, capability }) {
+  const req = Number(requiredTier ?? 0)
+  if (req <= 0) return { tier: 0, requiredTier: 0, allowed: true }
+  const tier = await resolveLicenseTier(ownerAddress)
+  if (tier < req) {
+    const base = POLICY.licenseGateUrl.replace(/\/$/, '')
+    throw new Error(
+      `license_tier_required: ${capability} requires Tier ${req} (${TIER_NAMES[req]}), owner has Tier ${tier}. ` +
+        `Upgrade via POST ${base}/api/license/checkout/xrpl (XRPL Mainnet treasury: ${POLICY.xrplMainnetTreasury}) ` +
+        `and redeem clm_lic_... at https://wallet.synapticchain.xyz/bind`,
+    )
+  }
+  return { tier, requiredTier: req, allowed: true }
 }
 
 const FORBIDDEN_KEY_FIELDS = ['private_key', 'privateKey', 'seed', 'secret', 'mnemonic', 'keypair', 'key_file']

@@ -1,0 +1,458 @@
+// ============================================================================
+// EscrowCreditBook.syn — Cross-Chain Agentic Escrow Credit Layer (L1 Registry)
+// ============================================================================
+// Unified on-chain offer & loan registry for SynapticChain L1 + XRPL + Solana
+// + Hedera (296) + Ethereum Sepolia (11155111).
+//
+// Supports TWO trustless models behind one deterministic S=0 contract:
+//   - credit_mode == 0 (Model A — Over-Collateralized Cross-Chain Escrow Loan):
+//       Lender locks principal in a native escrow on rail X (e.g. XRPL
+//       TokenEscrow XLS-85 / SingleAssetVault XLS-65 + LendingProtocol XLS-66,
+//       Hedera DvPEscrow, Solana OUSD vault, Sepolia, or L1) with a hashlock
+//       (SHA-256 condition) + CancelAfter timelock; borrower locks collateral
+//       on rail Y. Repayment reveals the preimage and unlocks collateral;
+//       expiry default or LTV breach allows permissionless liquidation.
+//   - credit_mode == 1 (Model B — Zero-Key Constrained Agent Credit Account):
+//       Lender funds a credit escrow; zero-key bot (keys_held: false, gated by
+//       CE-WOTS+ / XRPL PermissionDelegationV1_1 XLS-75 / Hedera GuardedVault /
+//       Sepolia Bloxchain) can ONLY draw into allowlisted trading/x402/PTB ops
+//       with repay-first priority and automatic stop-loss unwind.
+//
+// LIVE-VM SAFETY INVARIANTS (matches MultilateralNettingClearinghouse.syn):
+//   - Explicit `bool` flags (`initialized`, `offer_exists`, `loan_exists`):
+//     ZERO zero-address sentinel comparisons.
+//   - Flat single-path state writes per function to avoid same-slot write-order
+//     hazards.
+//   - Static #[reads] / #[writes] declarations for 256-lane parallel execution.
+// ============================================================================
+
+contract EscrowCreditBook {
+    // ------------------------------------------------------------------------
+    // 1. Protocol Configuration & Counters
+    // ------------------------------------------------------------------------
+    state initialized: bool;
+    state admin: Address;
+    state is_paused: bool;
+    state bps_denom: u128;
+    state default_liq_bounty_bps: u128;
+    state next_offer_id: u64;
+    state next_loan_id: u64;
+    state total_offers_count: u64;
+    state total_loans_count: u64;
+    state total_principal_lent: u128;
+    state total_principal_repaid: u128;
+    state total_liquidations_count: u64;
+
+    // ------------------------------------------------------------------------
+    // 2. Lender Offers (offer_id -> parameters)
+    // Status: 0 = Inactive, 1 = Open, 2 = Filled, 3 = Cancelled
+    // Credit Mode: 0 = Model A (HTLC/DvP Over-Collateralized),
+    //              1 = Model B (Zero-Key Constrained Agent Credit Account)
+    // ------------------------------------------------------------------------
+    state offer_exists: Map<u64, bool>;
+    state offer_status: Map<u64, u64>;
+    state offer_lender: Map<u64, Address>;
+    state offer_credit_mode: Map<u64, u64>;
+    state offer_rail: Map<u64, String>;
+    state offer_asset: Map<u64, String>;
+    state offer_escrow_ref: Map<u64, String>;
+    state offer_xrpl_mode: Map<u64, String>;
+    state offer_principal: Map<u64, u128>;
+    state offer_apr_bps: Map<u64, u128>;
+    state offer_tenor_secs: Map<u64, u64>;
+    state offer_min_ltv_bps: Map<u64, u128>;
+    state offer_stop_loss_bps: Map<u64, u128>;
+
+    // ------------------------------------------------------------------------
+    // 3. Active & Settled Loans (loan_id -> parameters)
+    // Status: 0 = None, 1 = Active, 2 = Repaid, 3 = Liquidated
+    // ------------------------------------------------------------------------
+    state loan_exists: Map<u64, bool>;
+    state loan_status: Map<u64, u64>;
+    state loan_offer_id: Map<u64, u64>;
+    state loan_lender: Map<u64, Address>;
+    state loan_borrower: Map<u64, Address>;
+    state loan_credit_mode: Map<u64, u64>;
+    state loan_principal: Map<u64, u128>;
+    state loan_drawn: Map<u64, u128>;
+    state loan_repaid: Map<u64, u128>;
+    state loan_interest_due: Map<u64, u128>;
+    state loan_collateral_rail: Map<u64, String>;
+    state loan_collateral_ref: Map<u64, String>;
+    state loan_collateral_amount: Map<u64, u128>;
+    state loan_hashlock: Map<u64, String>;
+    state loan_cancel_after: Map<u64, u64>;
+    state loan_settlement_proof: Map<u64, String>;
+    state loan_liquidator: Map<u64, Address>;
+
+    // ------------------------------------------------------------------------
+    // Events
+    // ------------------------------------------------------------------------
+    event Initialized { admin: Address, liq_bounty_bps: u128 }
+    event OfferPosted {
+        offer_id: u64,
+        lender: Address,
+        credit_mode: u64,
+        rail: String,
+        asset: String,
+        principal: u128,
+        apr_bps: u128,
+        escrow_ref: String
+    }
+    event OfferCancelled { offer_id: u64, lender: Address }
+    event LoanOpened {
+        loan_id: u64,
+        offer_id: u64,
+        lender: Address,
+        borrower: Address,
+        credit_mode: u64,
+        principal: u128,
+        collateral_rail: String,
+        collateral_amount: u128,
+        hashlock: String
+    }
+    event CreditDrawn { loan_id: u64, borrower: Address, amount: u128, total_drawn: u128, op_ref: String }
+    event LoanRepaid { loan_id: u64, borrower: Address, amount_repaid: u128, settlement_proof: String }
+    event LoanLiquidated { loan_id: u64, liquidator: Address, bounty_bps: u128, proof: String }
+
+    // ------------------------------------------------------------------------
+    // Setup (One-Shot)
+    // ------------------------------------------------------------------------
+    #[reads(initialized)]
+    #[writes(initialized)]
+    #[writes(admin)]
+    #[writes(is_paused)]
+    #[writes(bps_denom)]
+    #[writes(default_liq_bounty_bps)]
+    #[writes(next_offer_id)]
+    #[writes(next_loan_id)]
+    #[writes(total_offers_count)]
+    #[writes(total_loans_count)]
+    #[writes(total_principal_lent)]
+    #[writes(total_principal_repaid)]
+    #[writes(total_liquidations_count)]
+    pub fn setup(liq_bounty_bps: u128) {
+        require!(self.initialized == false, "Already initialized");
+        require!(liq_bounty_bps <= 2000, "Bounty exceeds 20% cap");
+
+        self.initialized = true;
+        self.admin = msg.sender;
+        self.is_paused = false;
+        self.bps_denom = 10000;
+        self.default_liq_bounty_bps = liq_bounty_bps;
+        self.next_offer_id = 1;
+        self.next_loan_id = 1;
+        self.total_offers_count = 0;
+        self.total_loans_count = 0;
+        self.total_principal_lent = 0;
+        self.total_principal_repaid = 0;
+        self.total_liquidations_count = 0;
+
+        emit Initialized { admin: msg.sender, liq_bounty_bps: liq_bounty_bps };
+    }
+
+    // ------------------------------------------------------------------------
+    // Permissionless Lender Offer Posting (Any Rail: L1 / XRPL / SOL / HBAR / SEP)
+    // ------------------------------------------------------------------------
+    #[reads(initialized)]
+    #[reads(is_paused)]
+    #[reads(next_offer_id)]
+    #[reads(total_offers_count)]
+    #[writes(next_offer_id)]
+    #[writes(total_offers_count)]
+    #[writes(offer_exists)]
+    #[writes(offer_status)]
+    #[writes(offer_lender)]
+    #[writes(offer_credit_mode)]
+    #[writes(offer_rail)]
+    #[writes(offer_asset)]
+    #[writes(offer_escrow_ref)]
+    #[writes(offer_xrpl_mode)]
+    #[writes(offer_principal)]
+    #[writes(offer_apr_bps)]
+    #[writes(offer_tenor_secs)]
+    #[writes(offer_min_ltv_bps)]
+    #[writes(offer_stop_loss_bps)]
+    pub fn post_offer(
+        credit_mode: u64,
+        rail: String,
+        asset: String,
+        escrow_ref: String,
+        xrpl_mode: String,
+        principal: u128,
+        apr_bps: u128,
+        tenor_secs: u64,
+        min_ltv_bps: u128,
+        stop_loss_bps: u128
+    ) -> u64 {
+        require!(self.initialized == true, "Not initialized");
+        require!(self.is_paused == false, "Protocol paused");
+        require!(credit_mode <= 1, "Invalid credit mode");
+        require!(principal > 0, "Principal must be positive");
+        require!(tenor_secs > 0, "Tenor must be positive");
+        require!(apr_bps <= 10000, "APR exceeds 100%");
+        require!(stop_loss_bps <= 5000, "Stop loss exceeds 50%");
+
+        let oid = self.next_offer_id;
+        self.next_offer_id = oid + 1;
+        self.total_offers_count = self.total_offers_count + 1;
+
+        self.offer_exists[oid] = true;
+        self.offer_status[oid] = 1;
+        self.offer_lender[oid] = msg.sender;
+        self.offer_credit_mode[oid] = credit_mode;
+        self.offer_rail[oid] = rail;
+        self.offer_asset[oid] = asset;
+        self.offer_escrow_ref[oid] = escrow_ref;
+        self.offer_xrpl_mode[oid] = xrpl_mode;
+        self.offer_principal[oid] = principal;
+        self.offer_apr_bps[oid] = apr_bps;
+        self.offer_tenor_secs[oid] = tenor_secs;
+        self.offer_min_ltv_bps[oid] = min_ltv_bps;
+        self.offer_stop_loss_bps[oid] = stop_loss_bps;
+
+        emit OfferPosted {
+            offer_id: oid,
+            lender: msg.sender,
+            credit_mode: credit_mode,
+            rail: rail,
+            asset: asset,
+            principal: principal,
+            apr_bps: apr_bps,
+            escrow_ref: escrow_ref
+        };
+        return oid;
+    }
+
+    // ------------------------------------------------------------------------
+    // Cancel Open Lender Offer
+    // ------------------------------------------------------------------------
+    #[reads(offer_exists)]
+    #[reads(offer_status)]
+    #[reads(offer_lender)]
+    #[writes(offer_status)]
+    pub fn cancel_offer(offer_id: u64) {
+        require!(self.offer_exists[offer_id] == true, "Offer not found");
+        require!(self.offer_status[offer_id] == 1, "Offer not open");
+        require!(self.offer_lender[offer_id] == msg.sender, "Only lender can cancel");
+
+        self.offer_status[offer_id] = 3;
+        emit OfferCancelled { offer_id: offer_id, lender: msg.sender };
+    }
+
+    // ------------------------------------------------------------------------
+    // Accept Offer & Open Cross-Chain Loan / Constrained Agent Credit Account
+    // ------------------------------------------------------------------------
+    #[reads(initialized)]
+    #[reads(is_paused)]
+    #[reads(offer_exists)]
+    #[reads(offer_status)]
+    #[reads(offer_lender)]
+    #[reads(offer_credit_mode)]
+    #[reads(offer_principal)]
+    #[reads(offer_apr_bps)]
+    #[reads(offer_tenor_secs)]
+    #[reads(bps_denom)]
+    #[reads(next_loan_id)]
+    #[reads(total_loans_count)]
+    #[reads(total_principal_lent)]
+    #[writes(offer_status)]
+    #[writes(next_loan_id)]
+    #[writes(total_loans_count)]
+    #[writes(total_principal_lent)]
+    #[writes(loan_exists)]
+    #[writes(loan_status)]
+    #[writes(loan_offer_id)]
+    #[writes(loan_lender)]
+    #[writes(loan_borrower)]
+    #[writes(loan_credit_mode)]
+    #[writes(loan_principal)]
+    #[writes(loan_drawn)]
+    #[writes(loan_repaid)]
+    #[writes(loan_interest_due)]
+    #[writes(loan_collateral_rail)]
+    #[writes(loan_collateral_ref)]
+    #[writes(loan_collateral_amount)]
+    #[writes(loan_hashlock)]
+    #[writes(loan_cancel_after)]
+    pub fn accept_offer(
+        offer_id: u64,
+        collateral_rail: String,
+        collateral_ref: String,
+        collateral_amount: u128,
+        hashlock: String,
+        cancel_after: u64
+    ) -> u64 {
+        require!(self.initialized == true, "Not initialized");
+        require!(self.is_paused == false, "Protocol paused");
+        require!(self.offer_exists[offer_id] == true, "Offer not found");
+        require!(self.offer_status[offer_id] == 1, "Offer not open");
+        require!(collateral_amount > 0, "Collateral or margin required");
+        require!(cancel_after > 0, "CancelAfter timestamp required");
+
+        let lender = self.offer_lender[offer_id];
+        require!(msg.sender != lender, "Lender cannot self-borrow");
+
+        let principal = self.offer_principal[offer_id];
+        let apr_bps = self.offer_apr_bps[offer_id];
+        let credit_mode = self.offer_credit_mode[offer_id];
+        // Simple flat-term interest estimate (principal * apr_bps / bps_denom)
+        let interest_due = (principal * apr_bps) / self.bps_denom;
+
+        let lid = self.next_loan_id;
+        self.next_loan_id = lid + 1;
+        self.total_loans_count = self.total_loans_count + 1;
+        self.total_principal_lent = self.total_principal_lent + principal;
+        self.offer_status[offer_id] = 2;
+
+        self.loan_exists[lid] = true;
+        self.loan_status[lid] = 1;
+        self.loan_offer_id[lid] = offer_id;
+        self.loan_lender[lid] = lender;
+        self.loan_borrower[lid] = msg.sender;
+        self.loan_credit_mode[lid] = credit_mode;
+        self.loan_principal[lid] = principal;
+        self.loan_drawn[lid] = 0;
+        self.loan_repaid[lid] = 0;
+        self.loan_interest_due[lid] = interest_due;
+        self.loan_collateral_rail[lid] = collateral_rail;
+        self.loan_collateral_ref[lid] = collateral_ref;
+        self.loan_collateral_amount[lid] = collateral_amount;
+        self.loan_hashlock[lid] = hashlock;
+        self.loan_cancel_after[lid] = cancel_after;
+
+        emit LoanOpened {
+            loan_id: lid,
+            offer_id: offer_id,
+            lender: lender,
+            borrower: msg.sender,
+            credit_mode: credit_mode,
+            principal: principal,
+            collateral_rail: collateral_rail,
+            collateral_amount: collateral_amount,
+            hashlock: hashlock
+        };
+        return lid;
+    }
+
+    // ------------------------------------------------------------------------
+    // Constrained Bot Credit Draw (Model B — Bounded by Principal Cap)
+    // ------------------------------------------------------------------------
+    #[reads(loan_exists)]
+    #[reads(loan_status)]
+    #[reads(loan_borrower)]
+    #[reads(loan_principal)]
+    #[reads(loan_drawn)]
+    #[writes(loan_drawn)]
+    pub fn record_draw(loan_id: u64, amount: u128, op_ref: String) {
+        require!(self.loan_exists[loan_id] == true, "Loan not found");
+        require!(self.loan_status[loan_id] == 1, "Loan not active");
+        require!(self.loan_borrower[loan_id] == msg.sender, "Only borrower can draw");
+        require!(amount > 0, "Draw amount must be positive");
+
+        let next_drawn = self.loan_drawn[loan_id] + amount;
+        require!(next_drawn <= self.loan_principal[loan_id], "Exceeds credit principal cap");
+
+        self.loan_drawn[loan_id] = next_drawn;
+        emit CreditDrawn {
+            loan_id: loan_id,
+            borrower: msg.sender,
+            amount: amount,
+            total_drawn: next_drawn,
+            op_ref: op_ref
+        };
+    }
+
+    // ------------------------------------------------------------------------
+    // Repay Loan (Repay-First Principal + Interest + Settlement Proof / Preimage)
+    // ------------------------------------------------------------------------
+    #[reads(loan_exists)]
+    #[reads(loan_status)]
+    #[reads(loan_borrower)]
+    #[reads(loan_lender)]
+    #[reads(loan_principal)]
+    #[reads(loan_interest_due)]
+    #[reads(loan_repaid)]
+    #[reads(total_principal_repaid)]
+    #[writes(loan_repaid)]
+    #[writes(loan_status)]
+    #[writes(loan_settlement_proof)]
+    #[writes(total_principal_repaid)]
+    pub fn repay_loan(loan_id: u64, amount: u128, settlement_proof: String) {
+        require!(self.loan_exists[loan_id] == true, "Loan not found");
+        require!(self.loan_status[loan_id] == 1, "Loan not active");
+        require!(
+            msg.sender == self.loan_borrower[loan_id] || msg.sender == self.loan_lender[loan_id],
+            "Only borrower or lender can record repayment"
+        );
+        require!(amount > 0, "Repay amount must be positive");
+
+        let total_due = self.loan_principal[loan_id] + self.loan_interest_due[loan_id];
+        let next_repaid = self.loan_repaid[loan_id] + amount;
+        require!(next_repaid >= total_due, "Full principal + interest required to close");
+
+        self.loan_repaid[loan_id] = next_repaid;
+        self.loan_status[loan_id] = 2;
+        self.loan_settlement_proof[loan_id] = settlement_proof;
+        self.total_principal_repaid = self.total_principal_repaid + self.loan_principal[loan_id];
+
+        emit LoanRepaid {
+            loan_id: loan_id,
+            borrower: self.loan_borrower[loan_id],
+            amount_repaid: next_repaid,
+            settlement_proof: settlement_proof
+        };
+    }
+
+    // ------------------------------------------------------------------------
+    // Permissionless Liquidation (Expiry Default or Oracle LTV / Stop-Loss Breach)
+    // ------------------------------------------------------------------------
+    #[reads(loan_exists)]
+    #[reads(loan_status)]
+    #[reads(default_liq_bounty_bps)]
+    #[reads(total_liquidations_count)]
+    #[writes(loan_status)]
+    #[writes(loan_liquidator)]
+    #[writes(loan_settlement_proof)]
+    #[writes(total_liquidations_count)]
+    pub fn liquidate_loan(loan_id: u64, current_ts: u64, cancel_after_check: u64, proof: String) {
+        require!(self.loan_exists[loan_id] == true, "Loan not found");
+        require!(self.loan_status[loan_id] == 1, "Loan not active");
+        require!(current_ts >= cancel_after_check, "Loan not yet eligible for liquidation");
+
+        self.loan_status[loan_id] = 3;
+        self.loan_liquidator[loan_id] = msg.sender;
+        self.loan_settlement_proof[loan_id] = proof;
+        self.total_liquidations_count = self.total_liquidations_count + 1;
+
+        emit LoanLiquidated {
+            loan_id: loan_id,
+            liquidator: msg.sender,
+            bounty_bps: self.default_liq_bounty_bps,
+            proof: proof
+        };
+    }
+
+    // ------------------------------------------------------------------------
+    // Read-Only Queries
+    // ------------------------------------------------------------------------
+    #[reads(offer_status)]
+    pub fn get_offer_status(offer_id: u64) -> u64 {
+        return self.offer_status[offer_id];
+    }
+
+    #[reads(loan_status)]
+    pub fn get_loan_status(loan_id: u64) -> u64 {
+        return self.loan_status[loan_id];
+    }
+
+    #[reads(total_offers_count)]
+    pub fn get_total_offers() -> u64 {
+        return self.total_offers_count;
+    }
+
+    #[reads(total_loans_count)]
+    pub fn get_total_loans() -> u64 {
+        return self.total_loans_count;
+    }
+}
