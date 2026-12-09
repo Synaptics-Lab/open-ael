@@ -22,7 +22,7 @@ confidentiality, not concealment.
 > - **[`SSOT.md`](SSOT.md)** — 5-tier ecosystem matrix (`0` bonus SYN sold; execution capacity + lanes + fee splits), Tier `0+` repeater/enclave, Tier `4`-only validator, live contracts, and single guarded onboarding funnel.
 > - **[`HANDBOOK.md`](HANDBOOK.md)** — Runnable agent/user commands, BYO inference endpoint setup, and XRPL Mainnet license checkout (`https://synapticchain.xyz/license`).
 > - **[`CHANGELOG.md`](CHANGELOG.md)** & **[`SECURITY.md`](SECURITY.md)** — `v1.0.0` release notes and zero-key security policy.
-> - **Live Topology & Full-Page Bot Desk:** `https://synapticchain.xyz/` (`#desk`) | **GitBook Docs:** `https://synapticchain.xyz/docs.html` | **License Checkout:** `https://synapticchain.xyz/license`
+> - **Live Topology & Full-Page Bot Desk:** `https://synapticchain.xyz/` (`#desk`) | **GitBook Docs:** `https://synapticchain.xyz/docs.html` | **Roadmap:** `https://synapticchain.xyz/roadmap.html` | **License Checkout:** `https://synapticchain.xyz/license`
 > - **ONLY Onboarding Skill:** **[`.agents/skills/synaptic-onboarding/SKILL.md`](.agents/skills/synaptic-onboarding/SKILL.md)**
 
 ## Quick start

@@ -85,4 +85,4 @@ To protect onboarding integrity and prevent orphan/raw-key leakage, **only ONE o
   export SYNAPTIC_AGENT_API_URL="https://your-agent.example.com/signals"
   export SYNAPTIC_ESCROW_CREDIT_BOOK="syn1zcna0d8c9kknklqfwcp8rznwgmttnmmwcavtch"
   ```
-- **GitBook Documentation:** `https://synapticchain.xyz/docs.html` | **Full-Page Bot Desk:** `https://synapticchain.xyz/#desk` | **License Checkout:** `https://synapticchain.xyz/license`
+- **GitBook Documentation:** `https://synapticchain.xyz/docs.html` | **Dedicated Roadmap:** `https://synapticchain.xyz/roadmap.html` | **Full-Page Bot Desk:** `https://synapticchain.xyz/#desk` | **License Checkout:** `https://synapticchain.xyz/license`

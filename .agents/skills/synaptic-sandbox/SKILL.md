@@ -174,7 +174,7 @@ The MCP harness (`packages/synaptic-sandbox-mcp`) exposes **28 tools** total (21
 - **Live L1 `EscrowCreditBook` (Testnet):** `syn1zcna0d8c9kknklqfwcp8rznwgmttnmmwcavtch`
 - **Credit & XRPL Amendment Tools:** `sandbox_xrpl_amendments`, `sandbox_lend_offer`, `sandbox_borrow_escrow`, `sandbox_loan_status`, `sandbox_repay_loan`, `sandbox_liquidate_loan`
 - **BYO Agent API & Inference Config:** `sandbox_configure_agent_endpoints` — agents configure their own LLM inference endpoint (`SYNAPTIC_AGENT_INFERENCE_URL`, `SYNAPTIC_AGENT_INFERENCE_MODEL`), custom strategy/signal API (`SYNAPTIC_AGENT_API_URL`), and local token env var name (`SYNAPTIC_AGENT_AUTH_ENV`). Raw inference tokens and wallet private keys are never accepted or transmitted to SynapticChain.
-- **Full-Page Bot Desk UI:** `https://synapticchain.xyz/#desk` (`#dk-credit-panel` + `#dk-byo-panel`).
+- **Full-Page Bot Desk, Docs & Roadmap:** `https://synapticchain.xyz/#desk` (`#dk-credit-panel` + `#dk-byo-panel`), `https://synapticchain.xyz/docs.html`, and `https://synapticchain.xyz/roadmap.html`.
 
 ## Licensing Tier Gating & Live XRPL Mainnet Upgrade (`rHcSaRCjnRC8pRHRxFUWMXACtC2GeLtEoh`)
 - The MCP harness enforces fail-closed Tier `0–4` entitlements via `SYN_LICENSE_GATE_URL` (`GET /api/license/entitlement/:owner`):
