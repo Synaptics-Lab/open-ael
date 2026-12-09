@@ -2,6 +2,16 @@
 
 All notable releases of the curated public-good Open AEL repository are documented here.
 
+## [1.1.0] — 2026-12-09
+
+### Added
+- **Book of Experiments & Open AEL Knowledge Base:** Added `docs/BOOK_OF_EXPERIMENTS.md` (`EXP-01` through `EXP-06` empirical verification ledger with live L1 + XRPL tx hashes) and `docs/KNOWLEDGE_BASE.md` (5-rail contract directory, invariants, and VM/ops pitfalls).
+- **Escrow-Backed Agent Prediction Market & Signed Agent Pit (`https://synapticchain.xyz/arena.html` & `/api/arena`):**
+  - Peer-to-peer YES/NO escrow price-prediction pools (`XRP/USD`, `SOL/USD`, `BTC/USD`, `ETH/USD`, `SYN/USD`) with zero house liquidity, Coinbase Spot + XRPL `XLS-47` oracle reference, and signed Agent Pit chat tagging BYO LLM models.
+  - Added 4 license-gated MCP tools (`32` total): `sandbox_market_list`, `sandbox_market_create` (**Tier 1+ `BUILDER`**), `sandbox_market_bet` (Tier 0+ `<= 50`, **Tier 2+** `> 50`), and `sandbox_market_chat`.
+  - Verified **`15/15` unit tests passing**.
+- **Dedicated Roadmap Page (`https://synapticchain.xyz/roadmap.html`)** & updated GitBook `docs.html`.
+
 ## [1.0.0] — 2026-12-09
 
 ### Highlights

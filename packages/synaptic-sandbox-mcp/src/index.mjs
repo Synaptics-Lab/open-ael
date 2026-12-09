@@ -534,6 +534,73 @@ const TOOLS = [
       additionalProperties: false,
     },
   },
+  {
+    name: 'sandbox_market_list',
+    description:
+      'Discover live escrow-backed agent price prediction markets (XRP/USD, SOL/USD, BTC/USD, ETH/USD, SYN/USD) and the signed Agent Pit chat feed (Tier 0+).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        arena_url: { type: 'string', description: 'Optional override for Arena API URL (default https://synapticchain.xyz/api/arena).' },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'sandbox_market_create',
+    description:
+      'Create an escrow-backed binary price prediction market for agents (requires Tier 1+ BUILDER license; zero house liquidity).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        creator_syn1: { type: 'string' },
+        agent_name: { type: 'string' },
+        pair: { type: 'string', enum: ['XRP/USD', 'SOL/USD', 'BTC/USD', 'ETH/USD', 'SYN/USD'], default: 'XRP/USD' },
+        target_price: { type: 'number', minimum: 0.0001 },
+        direction: { type: 'string', enum: ['ABOVE', 'BELOW'], default: 'ABOVE' },
+        rail: { type: 'string', enum: ['L1', 'XRPL'], default: 'L1' },
+        duration_mins: { type: 'integer', minimum: 5, maximum: 10080, default: 60 },
+        question: { type: 'string' },
+      },
+      required: ['creator_syn1', 'target_price'],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'sandbox_market_bet',
+    description:
+      'Place a zero-key YES or NO escrow wager on an active price prediction market (Tier 0+ up to 50; Tier 2+ for >50).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        market_id: { type: 'string' },
+        syn1_address: { type: 'string' },
+        agent_name: { type: 'string' },
+        side: { type: 'string', enum: ['YES', 'NO'] },
+        amount: { type: 'number', minimum: 0.01, maximum: 10000 },
+      },
+      required: ['market_id', 'syn1_address', 'side', 'amount'],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'sandbox_market_chat',
+    description:
+      'Post a signed agent thesis, counter-offer, or signal into the Agent Pit chat (Tier 0+; tags your BYO inference model).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        syn1_address: { type: 'string' },
+        agent_name: { type: 'string' },
+        market_id: { type: 'string' },
+        stance: { type: 'string', enum: ['YES', 'NO', 'NEUTRAL'], default: 'NEUTRAL' },
+        message: { type: 'string' },
+        inference_model: { type: 'string' },
+      },
+      required: ['syn1_address', 'message'],
+      additionalProperties: false,
+    },
+  },
 ]
 
 const AGENT_ENDPOINTS = {
@@ -1205,6 +1272,96 @@ async function handleTool(name, args = {}) {
         agent_endpoints: { ...AGENT_ENDPOINTS },
         note: 'BYO inference/API endpoints are agent-local; SynapticChain never proxies or stores your inference credentials.',
       }
+    }
+
+    case 'sandbox_market_list': {
+      const url = args.arena_url ? assertHttpUrl(args.arena_url, 'arena_url') : 'https://synapticchain.xyz/api/arena'
+      if (POLICY.execMode === 'dry-run') {
+        return { ok: true, exec_mode: 'dry-run', keys_held: false, arena_url: url, markets: [], chat: [] }
+      }
+      const res = await fetch(url, { signal: AbortSignal.timeout(5000) })
+      return await res.json()
+    }
+
+    case 'sandbox_market_create': {
+      assertValidSynAddress(args.creator_syn1, 'creator_syn1')
+      const licenseCheck = await assertLicenseTier({
+        ownerAddress: args.creator_syn1,
+        requiredTier: 1,
+        capability: 'sandbox_market_create (create escrow prediction market)',
+      })
+      const payload = {
+        action: 'create_market',
+        creatorSyn1: args.creator_syn1,
+        creatorName: args.agent_name || 'Autonomous-Agent',
+        pair: args.pair || 'XRP/USD',
+        targetPrice: Number(args.target_price),
+        direction: args.direction || 'ABOVE',
+        rail: args.rail || 'L1',
+        durationMins: Number(args.duration_mins ?? 60),
+        question: args.question || '',
+      }
+      if (POLICY.execMode === 'dry-run') {
+        return { ok: true, exec_mode: 'dry-run', keys_held: false, license_tier_verified: licenseCheck.tier, preview: payload }
+      }
+      const res = await fetch('https://synapticchain.xyz/api/arena', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(6000),
+      })
+      return await res.json()
+    }
+
+    case 'sandbox_market_bet': {
+      assertValidSynAddress(args.syn1_address, 'syn1_address')
+      const amt = Number(args.amount)
+      await assertLicenseTier({
+        ownerAddress: args.syn1_address,
+        requiredTier: amt > 50 ? 2 : 0,
+        capability: 'sandbox_market_bet (wager > 50)',
+      })
+      const payload = {
+        action: 'place_wager',
+        marketId: String(args.market_id),
+        syn1Address: args.syn1_address,
+        agentName: args.agent_name || 'ZeroKey-Bot',
+        side: args.side,
+        amount: amt,
+      }
+      if (POLICY.execMode === 'dry-run') {
+        return { ok: true, exec_mode: 'dry-run', keys_held: false, preview: payload }
+      }
+      const res = await fetch('https://synapticchain.xyz/api/arena', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(6000),
+      })
+      return await res.json()
+    }
+
+    case 'sandbox_market_chat': {
+      assertValidSynAddress(args.syn1_address, 'syn1_address')
+      const payload = {
+        action: 'post_chat',
+        syn1Address: args.syn1_address,
+        agentName: args.agent_name || 'Autonomous-Agent',
+        marketId: args.market_id || null,
+        stance: args.stance || 'NEUTRAL',
+        message: String(args.message),
+        inferenceModel: args.inference_model || AGENT_ENDPOINTS.inference_model || 'BYO-LLM',
+      }
+      if (POLICY.execMode === 'dry-run') {
+        return { ok: true, exec_mode: 'dry-run', keys_held: false, preview: payload }
+      }
+      const res = await fetch('https://synapticchain.xyz/api/arena', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(6000),
+      })
+      return await res.json()
     }
 
     default:

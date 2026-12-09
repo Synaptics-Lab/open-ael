@@ -324,3 +324,54 @@ test('MCP harness enforces Tier 0..4 license gating (Tier 1 lend, Tier 4 validat
   assert.equal(t4Val.result.isError, undefined)
   assert.equal(JSON.parse(t4Val.result.content[0].text).ok, true)
 })
+
+test('Arena prediction market MCP tools enforce Tier 1 market create and Tier 0 chat/small bet', async () => {
+  const { spawn } = await import('node:child_process')
+  const path = await import('node:path')
+  const { fileURLToPath } = await import('node:url')
+  const ENTRY = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'index.mjs')
+
+  async function callWithTier(tier, name, args) {
+    const child = spawn('node', [ENTRY], {
+      stdio: ['pipe', 'pipe', 'pipe'],
+      env: { ...process.env, SANDBOX_EXEC_MODE: 'dry-run', SANDBOX_TEST_LICENSE_TIER: String(tier) },
+    })
+    return await new Promise((resolve) => {
+      let buf = ''
+      child.stdout.on('data', (d) => {
+        buf += d.toString()
+        const idx = buf.indexOf('\n')
+        if (idx >= 0) {
+          child.kill('SIGTERM')
+          resolve(JSON.parse(buf.slice(0, idx)))
+        }
+      })
+      child.stdin.write(
+        JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }) + '\n',
+      )
+    })
+  }
+
+  const t0Create = await callWithTier(0, 'sandbox_market_create', {
+    creator_syn1: 'syn1hntujcl2g87vdx5f3e5a6dqde0kp4hrxf3htpk',
+    target_price: 0.9,
+  })
+  assert.equal(t0Create.result.isError, true)
+  assert.match(t0Create.result.content[0].text, /license_tier_required/)
+
+  const t1Create = await callWithTier(1, 'sandbox_market_create', {
+    creator_syn1: 'syn1hntujcl2g87vdx5f3e5a6dqde0kp4hrxf3htpk',
+    pair: 'XRP/USD',
+    target_price: 0.9,
+  })
+  assert.equal(t1Create.result.isError, undefined)
+  assert.equal(JSON.parse(t1Create.result.content[0].text).license_tier_verified, 1)
+
+  const t0Chat = await callWithTier(0, 'sandbox_market_chat', {
+    syn1_address: 'syn1hntujcl2g87vdx5f3e5a6dqde0kp4hrxf3htpk',
+    stance: 'YES',
+    message: 'Long XRP/USD on XLS-85 liquidity momentum.',
+  })
+  assert.equal(t0Chat.result.isError, undefined)
+  assert.equal(JSON.parse(t0Chat.result.content[0].text).ok, true)
+})
