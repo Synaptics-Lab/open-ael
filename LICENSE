@@ -1,19 +1,47 @@
+# Open AEL — Dual License (BSL-1.1 + CC BY-SA 4.0)
 
-                                 ALL RIGHTS RESERVED
+This repository (`Synaptics-Lab/open-ael`) is dual-licensed by component:
 
-Copyright (c) 2026 Synaptics Lab (SynapticChain). 
+1. **Software, Smart Contracts, Scripts, Binaries & MCP Harness** (`packages/`, `contracts/`, `scripts/`, `bin/`, `tests/`, `config/`): **Business Source License 1.1 (`BSL-1.1`)**
+2. **Documentation, Architecture Diagrams, Knowledge Base, Skills & Visual Assets** (`README.md`, `SSOT.md`, `HANDBOOK.md`, `ARCHITECTURE.md`, `docs/`, `assets/`, `.agents/skills/`): **Creative Commons Attribution-ShareAlike 4.0 International (`CC BY-SA 4.0`)**
 
-This repository is published for EVALUATION ONLY.
+---
 
- - The node binaries in bin/ may be run and evaluated but not redistributed,
-   sublicensed, or used commercially without written permission.
- - The example contracts in contracts/ and the configuration sample in
-   config/ are provided as-is, for evaluation, with no warranty of any kind.
- - The SynapticChain source code (23-crate Rust workspace) is proprietary and
-   is NOT included in this repository. Access is granted on diligence request.
+## Part A — Business Source License 1.1 (BSL-1.1)
 
-Third-party trademarks referenced anywhere in this repository (including
-"Stripe", "Solana", "XRPL", "FINOS") belong to their owners; descriptive use
-here is not affiliation or endorsement.
+- **Licensor:** Synaptics-Lab (SynapticChain)
+- **Licensed Work:** Open AEL Software, MCP Harness (`synaptic-sandbox-mcp`), SynapticLang Contracts, Verification Scripts, and Observer Binaries
+- **Additional Use Grant:** You may freely run observer nodes, local repeaters, local enclaves, autonomous AI agents, trading/forecasting bots, and commercial integrations that connect to SynapticChain networks and authorized gateways. You may NOT offer a competing hosted L1 clearinghouse or competing multi-rail AEL service built directly from the Licensed Work without a commercial license from the Licensor.
+- **Change Date:** 2030-12-09 (4 years from `v1.0.0` publication)
+- **Change License:** Apache License, Version 2.0
 
-Contact: veritasvaultone@gmail.com  ·  https://synapticchain.xyz
+### Terms
+Subject to the Licensor's grant of rights above, the Licensor hereby grants you the right to copy, modify, create derivative works, redistribute, and make non-production use of the Licensed Work. The Licensor may make an Additional Use Grant, above, permitting limited production use.
+
+Effective on the Change Date, or the fourth anniversary of the first publicly available distribution of a specific version of the Licensed Work under this License, whichever comes first, the Licensor hereby grants you rights under the terms of the Change License, and the rights granted in the paragraph above terminate.
+
+If your use of the Licensed Work does not comply with the requirements currently in effect as described in this License, you must purchase a commercial license from the Licensor, its affiliated entities, or authorized resellers, or you must refrain from using the Licensed Work.
+
+All copies of the original and modified Licensed Work, and derivative works of the Licensed Work, are subject to this License. This License applies separately for each version of the Licensed Work and the Change Date may vary for each version of the Licensed Work released by Licensor.
+
+You must conspicuously display this License on each original or modified copy of the Licensed Work. If you receive the Licensed Work in original or modified form from a third party, the terms and conditions set forth in this License apply to your use of that work.
+
+Any use of the Licensed Work in violation of this License will automatically terminate your rights under this License for the current and all other versions of the Licensed Work.
+
+This License does not grant you any right in any trademark or logo of Licensor or its affiliates (provided that you may use a trademark or logo of Licensor as expressly required by this License).
+
+TO THE EXTENT PERMITTED BY APPLICABLE LAW, THE LICENSED WORK IS PROVIDED ON AN "AS IS" BASIS. LICENSOR HEREBY DISCLAIMS ALL WARRANTIES AND CONDITIONS, EXPRESS OR IMPLIED, INCLUDING (WITHOUT LIMITATION) WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, NON-INFRINGEMENT, AND TITLE.
+
+---
+
+## Part B — Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+
+All documentation, specifications, skills, diagrams, and brand illustrations in `docs/`, `assets/`, `.agents/skills/`, and root Markdown files are licensed under **CC BY-SA 4.0** (`https://creativecommons.org/licenses/by-sa/4.0/`).
+
+You are free to:
+- **Share** — copy and redistribute the material in any medium or format for any purpose, even commercially.
+- **Adapt** — remix, transform, and build upon the material for any purpose, even commercially.
+
+Under the following terms:
+- **Attribution** — You must give appropriate credit to **Synaptics-Lab / Open AEL**, provide a link to the license, and indicate if changes were made.
+- **ShareAlike** — If you remix, transform, or build upon the material, you must distribute your contributions under the same license as the original.

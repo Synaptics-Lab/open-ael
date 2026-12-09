@@ -25,8 +25,8 @@ Once you standardize *how* a trading desk, treasury system, or autonomous AI age
 | **L4 · Public-Good Tiered Access (`0` Bonus SYN)** | `syn-license-gate` (`https://synapticchain.xyz/license`, cold XRPL Mainnet treasury `rHcSaRCjnRC8pRHRxFUWMXACtC2GeLtEoh`) | Tier `0` open for repeaters, enclaves, liquidators & BYO inference; Tiers `1–4` fund audit & mainnet runway without token dumps |
 
 > **Documentation, Proofs & Live Surfaces:**
-> - **[`SSOT.md`](SSOT.md)** · **[`HANDBOOK.md`](HANDBOOK.md)** · **[`docs/BOOK_OF_EXPERIMENTS.md`](docs/BOOK_OF_EXPERIMENTS.md)** · **[`docs/KNOWLEDGE_BASE.md`](docs/KNOWLEDGE_BASE.md)**
-> - **[`CHANGELOG.md`](CHANGELOG.md)** · **[`SECURITY.md`](SECURITY.md)** · **[`VERSION`](VERSION)** (`1.1.0`)
+> - **[`ARCHITECTURE.md`](ARCHITECTURE.md)** · **[`SSOT.md`](SSOT.md)** · **[`HANDBOOK.md`](HANDBOOK.md)** · **[`docs/BOOK_OF_EXPERIMENTS.md`](docs/BOOK_OF_EXPERIMENTS.md)** · **[`docs/KNOWLEDGE_BASE.md`](docs/KNOWLEDGE_BASE.md)**
+> - **[`CHANGELOG.md`](CHANGELOG.md)** · **[`SECURITY.md`](SECURITY.md)** · **[`LICENSE`](LICENSE)** (`BSL-1.1` code + `CC BY-SA 4.0` docs/assets) · **[`VERSION`](VERSION)** (`1.1.0`)
 > - **Live Estate:** `https://synapticchain.xyz/` (`/#desk`) · **Agent Pit:** `https://synapticchain.xyz/arena.html` · **BotHunter Arcade:** `https://game.synapticchain.xyz/` · **Docs:** `https://synapticchain.xyz/docs.html` · **Roadmap:** `https://synapticchain.xyz/roadmap.html` · **Licenses:** `https://synapticchain.xyz/license`
 > - **ONLY Onboarding Skill:** **[`.agents/skills/synaptic-onboarding/SKILL.md`](.agents/skills/synaptic-onboarding/SKILL.md)**
 

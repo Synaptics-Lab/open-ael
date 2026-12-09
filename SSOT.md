@@ -1,7 +1,7 @@
 # Open AEL (`v1.0.0`) — Single Source of Truth (SSOT)
 
 > **Tagline:** *Open AEL — The Anything-DvP / PvP Agentic Execution Layer*
-> **Visibility Note:** This curated repository is currently **private** for pre-launch review (ready to flip public as `Synaptics-Lab/open-ael`). Keep internal secrets, private keys, and proprietary Rust crate internals out of this repository at all times.
+> **Visibility:** **PUBLIC** (`https://github.com/Synaptics-Lab/open-ael`) · Dual-licensed under **`BSL-1.1`** (code/contracts/binaries) + **`CC BY-SA 4.0`** (docs/skills/assets). Keep internal secrets, private keys, and proprietary Rust crate internals out of this repository at all times.
 
 This document is the canonical authority for **tier rules, onboarding funnel governance, repeater & local enclave access, validator eligibility, and verified public endpoints**.
 
