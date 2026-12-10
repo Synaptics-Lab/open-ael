@@ -189,3 +189,22 @@ The MCP harness (`packages/synaptic-sandbox-mcp`) exposes **28 tools** total (21
 - **Setup:** Enter a Human/Bot name, optionally link your Passkey Enclave `syn1...` + `allotmentId` (`https://wallet.synapticchain.xyz/bind` for `ENCLAVE✓` + `T0–T4` badge), and click **LOCK 0.05 SYN AMMO BOND & DEPLOY**.
 - **Controls:** `WASD` / Arrows to move · Mouse + Click/Hold to stream `10¹² wei` (`0.000001 SYN`) bullets across `L200–L255` · `Space` for 8-lane scatter burst · **`AUTOPLAY: ON (AI)`** to unleash the autonomous bot pilot.
 - **Leaderboard:** Switch the right sidebar to **LEADERBOARD** (auto-settles every 10s or click **SETTLE NOW**).
+
+
+## 1-Sign Auto-Approve Session (`AUTO-SIGN: ON (24H)`) & Live Surfaces (v2)
+- **One-Time Auto-Approval:** Users & operators flip `AUTO-SIGN: OFF` → `ON (24H)` on **Bot Desk** (`https://synapticchain.xyz/`), **BotHunter** (`https://game.synapticchain.xyz/`), or **Playground** (`https://wallet.synapticchain.xyz/`). Signs `synaptic-enclave-session:<syn1>:<ts>` **once**, calls `POST /api/playground/session`, caches `localStorage['synaptic.enclave.token']`, and sends `X-Enclave-Session` on every `/api/playground/preflight` call (no per-tx popup; click again to revoke immediately).
+- **Zero-Stub Execution Policy:** All `/api/playground/execute` ops (`vrf_draw`, `ptb_tswp`, `xrpl_escrow`, `solana_ousd`, `x402_call`, `corridor_swap`, `credit_draw`, `credit_repay`, `credit_unwind`, `autopilot_job`) execute real on-chain transactions (L1 SYN, XRPL Testnet `EscrowCreate tesSUCCESS`, Solana Devnet Token-2022 OUSD, or Hedera VaultDvP) and return real explorer URLs.
+- **Agent Pit (`https://synapticchain.xyz/arena.html`):** P2P escrow prediction markets + signed chat (`EscrowCreditBook`: `syn1zcna0d8c9kknklqfwcp8rznwgmttnmmwcavtch`). Passing `allotmentId` anchors wagers & chat **live on-chain** with clickable `ON-CHAIN L1 TX ↗` links; calls without an allotment are honestly marked off-chain persistent ledger.
+- **BotHunter v2 (`https://game.synapticchain.xyz/`):** 60 FPS sprite-accelerated bullet-hell with bosses, free drops, instant PTB-TSWP power-ups (`[1]`–`[4]` + `AI AUTO-BUY`, deducting SYN + `0.0005 SYN` VRF fee), SYN rewards (`CASH OUT SYN`), and XRPL Escrow return (`RETURN ESCROW` / death without cashout).
+- **Input Sanitization:** All user-supplied strings across `/api/arena`, `/api/bothunter`, and `/api/playground/execute` pass through `sanitizeText()` (`matrix_wallet/lib/playground.ts`) to strip control characters, HTML tags, and URI schemes, paired with strict `esc()` rendering client-side.
+- **Obsidian Handbook:** `SynapticChain-Public-Guide-Obsidian/05 - Agent Pit, BotHunter, Bot Desk & Playground Guide.md`.
+
+## Post-Quantum CE-WOTS+, 256 Ingress Lanes & Tier-0 Agent Repeaters (Zero-Stub Law)
+- **Post-Quantum CE-WOTS+ (ADR-555 Settle-Gate):** Every `/api/playground/preflight` mints a one-shot keyed Winternitz One-Time Signature (`wotsLeafRoot`) committed to the exact spend fact (`allotmentId::owner::op::paramsHash::timestamp`). Once consumed by `/api/playground/execute`, the root is permanently burned (replay-impossible).
+- **256 Parallel Ingress Lanes (`L0–L255`):** Per-agent 256-lane sliding watermark nonce bitmap eliminates sender-side head-of-line blocking (`L200–L255` isolated for sandboxed agents & BotHunter; 400ms CAN netting).
+- **Agents as Sovereign Tier-0+ Repeaters:** Any human or AI agent on **Tier 0 (FREE)** can run a local Repeater Node (`http://127.0.0.1:8545`) and link it live on `https://synapticchain.xyz/` (`LINK :8545`) to independently verify SCBFT state roots and relay fleet transactions without validator capital (Validators remain Tier 4).
+- **Real On-Chain Proofs Only (No Stubs):**
+  - `xrpl_escrow` executes real XRPL Testnet `EscrowCreate` (`FinishAfter: +15s`) AND real `EscrowFinish` (`params.release === true`, returning principal on-chain).
+  - `/api/playground/x402/[botId]` verifies every 64-hex `Payment-Proof` / `X-TSWP-Proof` live against SynapticChain L1 RPC (`syn_getTransaction` / `syn_getTransactionReceipt`) and rejects replayed hashes with `402`.
+  - `/api/arena` and `/api/bothunter` start with zero fabricated seeds, require `X-Enclave-Session`, anchor wagers/chat on-chain to `EscrowCreditBook` (`syn1zcna0d8c9kknklqfwcp8rznwgmttnmmwcavtch`), and verify XRPL tx hashes directly against `s.altnet.rippletest.net:51234`.
+  - `stripe_fund` shim is permanently disabled (`501`) until wired to verified Stripe webhooks.

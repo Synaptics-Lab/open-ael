@@ -172,3 +172,10 @@ written permission. Source code remains proprietary; the example contracts in
 evaluation. Contact: veritasvaultone@gmail.com.
 
 *SynapticChain — Rewiring value transfer.*
+
+---
+
+## Stateless Repeater (Tier 0+) & SquashFS Validator Appliance (`2026-11-15R9`)
+
+- **Run a Stateless Repeater (any tier, Tier 0+):** `./scripts/start-repeater.sh` (listens on `127.0.0.1:8545`, forwards to `https://nodes.synapticchain.xyz/rpc`, auto-discovers Local Passkey Enclave on `:8413`).
+- **Boot the SquashFS Validator Appliance (`2026-11-15R9`, Tier 4):** See [`appliance/APPLIANCE_GUIDE.md`](appliance/APPLIANCE_GUIDE.md) and download the verified 88 MB zstd `appliance.squashfs` (SHA-256 `773da1e7f75e7e0877a9a9e5c1fd335307022e6582a2d45c82f22ff101971472`, `md5-8: c90e670e`) from [Release `v1.2.0`](https://github.com/Synaptics-Lab/open-ael/releases/tag/v1.2.0).

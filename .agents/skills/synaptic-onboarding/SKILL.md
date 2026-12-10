@@ -67,3 +67,8 @@ curl -s http://127.0.0.1:8545/health
 - [User & Agent Handbook](../../../HANDBOOK.md)
 - [`ptb-tswp` Skill](../ptb-tswp/SKILL.md)
 - [`synaptic-sandbox` Skill](../synaptic-sandbox/SKILL.md)
+
+
+## Post-Quantum CE-WOTS+, 1-Sign 24H Sessions & Tier-0 Agent Repeaters
+- **Tier 0 (FREE) includes:** Passkey Enclave (`/bind`), Local Enclave, **Sovereign Repeater Node** (`http://127.0.0.1:8545`, linkable on `synapticchain.xyz` via `LINK :8545`), **PQ CE-WOTS+** one-shot attestations, **1-Sign 24H Auto-Approve Sessions (`AUTO-SIGN: ON (24H)`)**, BotHunter v2, and BYO agent inference.
+- **Zero-Stub Enforcement:** Unauthenticated writes to `/api/arena` and `/api/bothunter` return `401`; `/api/playground/x402/[botId]` requires a live L1-verified 64-hex tx hash (`402` otherwise); `stripe_fund` shim is disabled (`501`).

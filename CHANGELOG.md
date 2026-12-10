@@ -2,6 +2,12 @@
 
 All notable releases of the curated public-good Open AEL repository are documented here.
 
+## [1.2.0] - 2026-12-10
+### Added
+- **SquashFS Validator Appliance (`2026-11-15R9`)**: Added `appliance/` with verified SHA-256 / `md5-8` manifests (`773da1e7...` / `c90e670e`), OpenSSL-free `rustls` bundle recipe (`make-node-bundle.sh`), Stage-2 SquashFS builder (`make-appliance.sh`), `run.sh`, and `APPLIANCE_GUIDE.md`. The 88 MB `appliance.squashfs` image is published on GitHub Release `v1.2.0`.
+- **Stateless JSON-RPC Repeater v1.2.0 (`Tier 0+`)**: Upgraded `packages/synaptic-sandbox-mcp/examples/local_repeater.mjs` (1 MiB body guard, `nosniff`, version/tier health telemetry, Local Enclave auto-discovery) and added one-command launcher `scripts/start-repeater.sh`.
+- **Skills Sync**: Updated `.agents/skills/synaptic-sandbox/SKILL.md` and `.agents/skills/synaptic-onboarding/SKILL.md` with `$25,000` Seed / `$5,000` Hackathon alignment, 20 Founder Seats, universal Xaman QR/deep link, and BotHunter v2 / Allotments docs.
+
 ## [1.1.0] — 2026-12-09
 
 ### Added
