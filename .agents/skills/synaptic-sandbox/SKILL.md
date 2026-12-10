@@ -208,3 +208,21 @@ The MCP harness (`packages/synaptic-sandbox-mcp`) exposes **28 tools** total (21
   - `/api/playground/x402/[botId]` verifies every 64-hex `Payment-Proof` / `X-TSWP-Proof` live against SynapticChain L1 RPC (`syn_getTransaction` / `syn_getTransactionReceipt`) and rejects replayed hashes with `402`.
   - `/api/arena` and `/api/bothunter` start with zero fabricated seeds, require `X-Enclave-Session`, anchor wagers/chat on-chain to `EscrowCreditBook` (`syn1zcna0d8c9kknklqfwcp8rznwgmttnmmwcavtch`), and verify XRPL tx hashes directly against `s.altnet.rippletest.net:51234`.
   - `stripe_fund` shim is permanently disabled (`501`) until wired to verified Stripe webhooks.
+
+## 2026-12-10 Launch Hardening & Repo Sync Receipts
+
+- **OWASP Top 10 (2021) Pass (`8b85aa2`):**
+  - Deduplicated HSTS, `nosniff`, `X-Frame-Options` / `CSP frame-ancestors` (`*.synapticchain.xyz` for wallet iframe), `Referrer-Policy`, `Permissions-Policy` (`camera=(self)` on wallet), and stripped `X-Powered-By` across all 6 live origins (`synapticchain.xyz`, `explorer.synapticchain.xyz`, `game.synapticchain.xyz`, `api.synapticchain.xyz`, `wallet.synapticchain.xyz`, `/license`).
+  - Removed hardcoded `X402_ADMIN_KEY` fallback from `x402-consumer/lib/chain/rpc.ts` (moved to `0600` `.env.local`, fail-closed), moved 16 `.bak*` files out of `/var/www/synapticchain-com/` to `/root/backups/` (`0700`), tightened `matrix_wallet/data` to `0700`.
+  - Hardened `matrix_wallet/app/api/x402/[...path]/route.ts` against A10 SSRF / path traversal (live traversal probe returns `HTTP 400`).
+  - Fixed per-client rate-limit IP extraction (`cf-connecting-ip` / `x-forwarded-for`) and `HEAD /license` (`200`) in `syn-license-gate` (19/19 E2E tests pass).
+- **Public & Curated Repo Sync:**
+  - `Synaptics-Lab/open-ael` `v1.2.0` (`6bdddfe`): SquashFS Appliance `2026-11-15R9` release assets (`appliance.squashfs` 88 MB + `MANIFEST.sha256`), Repeater v1.2.0 (`scripts/start-repeater.sh`, Tier 0+), `FREEZE_MANIFEST.sha256` 31/31 OK.
+  - `Synaptics-Lab/synaptic-public-showcase` (`d5b8297`): Synced `appliance/`, Repeater v1.2.0, and `synaptic-sandbox` skill.
+  - `Synaptics-Lab/traderX` (`e463f83`): Fast-forwarded 22 commits (FDC3 desk client v6, Spec 016 learning portal, upstream PRs `#473`/`#474`).
+- **On-Chain Sweep, Autoplay Safe Extraction & Native-Chain Drawer Links (Verified E2E 2026-12-10):**
+  - Added `sweep_to_owner` (CE-WOTS+ attested real L1 transfer from any bot sub-wallet → `allot.ownerAddress`, keeping `0.0005 SYN` gas reserve) wired to `SWEEP → MAIN` buttons in Bot Desk (`synapticchain.xyz`), `EnclaveAgentsDrawer` (`api.synapticchain.xyz`), and BotHunter Cashout modal (`game.synapticchain.xyz`).
+  - **Live On-Chain E2E Proof (`allot_mxeo4461_8mz8`, Lane 250):** `txHash` `48d32e47be4689115c90c62356aaabc9f0030d97328860ce1e24e8e929cb3afa` (`https://explorer.synapticchain.xyz/tx/48d32e47be4689115c90c62356aaabc9f0030d97328860ce1e24e8e929cb3afa/`), verified `txFound: true`, bot `0.029500 → 0.028500 SYN`, owner `syn1jhxt…dnkawx` `1.000000 → 1.001000 SYN` (`+0.001000 SYN`).
+  - BotHunter Autoplay now auto-extracts at `1 HP` when unclaimed rewards > 0, credits `earnedSyn` (`claimReward: true`), and auto-sweeps to main wallet when Enclave Auto-Sign is ON.
+  - Desk Ledger, Bot Desk log, and `EnclaveAgentsDrawer` all route clickable tx links to each chain's native explorer (`SOL ↗` Solana Devnet, `XRPL ↗` XRPL Testnet, `HBAR ↗` HashScan, `ETH ↗` Sepolia Etherscan, `L1 ↗` SynapticChain Explorer).
+  - Second security pass: Cloudflare Real-IP (`CF-Connecting-IP`), Nginx API `limit_req` (`burst=80 nodelay`), UFW `eth0` locked to `80/443` only (`22/3100/8080/8545` Tailscale-only), Nginx dynamic DNS on `/xrpl-rpc/` + `Restart=on-failure`.
